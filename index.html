@@ -43,10 +43,10 @@ body.playing #view{cursor:none}
 <main id="view">
   <canvas id="scr" class="fill"></canvas><canvas id="over" class="fill"></canvas>
   <div id="hud" hidden><div id="wave"></div><div>General's patience <span id="cups"></span></div></div>
-  <div id="tv" hidden><canvas id="tvc" width="128" height="80"></canvas>Missile TV</div>
+  <div id="tv" hidden><canvas id="tvc" width="176" height="110"></canvas>Missile TV</div>
   <div id="alarm" hidden></div>
-  <div id="radio" hidden><canvas class="gen" width="64" height="64"></canvas><span id="msg" aria-live="polite"></span></div>
-  <div id="card"><div><canvas class="gen" width="64" height="64"></canvas><h1 id="ct">Get Off My Dacha</h1><p id="cp">General Pomidorov has a holiday home, a greenhouse and a missile site. The air forces of the world keep flying over all three.
+  <div id="radio" hidden><canvas class="gen" width="96" height="96"></canvas><span id="msg" aria-live="polite"></span></div>
+  <div id="card"><div><canvas class="gen" width="96" height="96"></canvas><h1 id="ct">Get Off My Dacha</h1><p id="cp">General Pomidorov has a holiday home, a greenhouse and a missile site. The air forces of the world keep flying over all three.
 You run the missile site.</p><button id="go">Report for duty</button></div></div>
 </main>
 <style>
@@ -88,6 +88,10 @@ const IN=new Float64Array(24), OUT=new Float64Array(40), TEX=new Float32Array(40
 const hash=(x,y)=>{let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
 const noise=(x,y)=>{const X=floor(x),Y=floor(y),a=sm(0,1,x-X),b=sm(0,1,y-Y);return mix(mix(hash(X,Y),hash(X+1,Y),a),mix(hash(X,Y+1),hash(X+1,Y+1),a),b)};
 for(let i=0;i<4096;i++)TEX[i]=.8+.4*(hash(i&63,i>>6)*.6+hash((i&63)>>2,(i>>6)>>2)*.4);
+const tx=f=>{const t=new Float32Array(4096);for(let i=0;i<4096;i++)t[i]=f(i&63,i>>6,hash((i&63)+99,i>>6));return t};
+const GRASS=tx((x,y,h)=>.7+.32*h+.28*hash(x>>2,y>>2)),FURROW=tx((x,y,h)=>((x&7)<3?.72:1.08)+h*.18),CROP=tx((x,y,h)=>(x&3)<1?.68:h>.45?1.2:.96),SWATH=tx((x,y,h)=>((x&15)<8?.86:1.06)+h*.16),ROCK=tx((x,y,h)=>.72+.5*hash(x>>3,(y+(x>>2))>>1)*.6+h*.26);
+const TILE=tx((x,y,h)=>(y&7)===0?.62:((x+((y>>3)&1)*4)&7)===0?.76:.92+.2*hash((x+((y>>3)&1)*4)>>3,y>>3)),PLANK=tx((x,y,h)=>(y&7)===0?.66:.88+.18*hash(y>>3,x>>5)+h*.08),PANEL=tx((x,y,h)=>(x&15)===0||(y&15)===0?.74:(x&15)===2&&(y&3)===0?.84:.97+h*.08),CAMO=tx((x,y,h)=>(noise(x/9,y/9)>.52?.68:1.08)+h*.06),GLASS=tx((x,y,h)=>(x&15)===0||(y&15)===0?.72:((x+y)&15)<4?1.22:.98),FLAT=tx(()=>1);
+const MATS=[[TEX,5],[TILE,4],[PLANK,4],[PANEL,4],[CAMO,3],[GLASS,4],[FLAT,1]];let TK=260,TD=1;
 const pack=(r,g,b)=>(255<<24|(b>255?255:b)<<16|(g>255?255:g)<<8|(r>255?255:r))>>>0;
 function aimCam(t,c){T=t;C=c;cy=cos(c.yaw);sy=sin(c.yaw);cp=cos(c.pitch);sp=sin(c.pitch)}
 function proj(x,y,z){const dx=x-C.x,dy=y-C.y,dz=z-C.z,a=dx*cy-dz*sy,q=dx*sy+dz*cy,d=q*cp+dy*sp,u=dy*cp-q*sp;return d<1?null:[T.W/2+a*T.f/d,T.H/2-u*T.f/d,d]}
@@ -103,7 +107,7 @@ function raster(a,b,c,tex){const O=OUT,{W,H,px,zb}=T,ax=O[a],ay=O[a+1],bx=O[b],b
   const ar=(bx-ax)*(cY-ay)-(by-ay)*(cx-ax);if(abs(ar)<1e-6)return;const I=1/ar,d1=(cY-ay)*I,e1=-(cx-ax)*I,d2=-(by-ay)*I,e2=(bx-ax)*I;
   for(let y=y0;y<=y1;y++){const Y=y+.5-ay;let s=(x0+.5-ax)*d1+Y*e1,t=(x0+.5-ax)*d2+Y*e2,on=false,p=y*W+x0;
     for(let x=x0;x<=x1;x++,p++,s+=d1,t+=d2){const q=1-s-t;if(s<0||t<0||q<0){if(on)break;continue}on=true;const w=q*O[a+2]+s*O[b+2]+t*O[c+2];if(w<=zb[p])continue;zb[p]=w;
-      let l=1;if(tex){const u=(q*O[a+6]+s*O[b+6]+t*O[c+6])/w,v=(q*O[a+7]+s*O[b+7]+t*O[c+7])/w,k=w*260;l=1+(TEX[(u&63)|((v&63)<<6)]-1)*(k<1?k:1)}
+      let l=1;if(tex){const u=(q*O[a+6]+s*O[b+6]+t*O[c+6])/w,v=(q*O[a+7]+s*O[b+7]+t*O[c+7])/w,k=w*TK;l=1+(tex[(u&63)|((v&63)<<6)]-1)*(k<1?k:1);if(TD&&w>.003){const j=w*42;l*=1+(TEX[((u*7)&63)|(((v*7)&63)<<6)]-1)*(j<1?j:1)}}
       px[p]=pack((q*O[a+3]+s*O[b+3]+t*O[c+3])*l,(q*O[a+4]+s*O[b+4]+t*O[c+4])*l,(q*O[a+5]+s*O[b+5]+t*O[c+5])*l)}}}
 function puff(x,y,z,r,R,G,B,al){const s=proj(x,y,z);if(!s)return;const{W,H,px,zb,f}=T,q=max(.7,min(r*f/s[2],H*.7)),w=1/s[2],k=(1-Math.exp(-Math.pow(s[2]/1500,1.4)))*.6,col=pack(mix(R,HAZE[0],k),mix(G,HAZE[1],k),mix(B,HAZE[2],k));
   for(let y=max(0,Math.ceil(s[1]-q));y<min(H,s[1]+q);y++)for(let x=max(0,Math.ceil(s[0]-q));x<min(W,s[0]+q);x++){const p=y*W+x,d=((x-s[0])**2+(y-s[1])**2)/(q*q);if(d<1&&w>zb[p]&&BAY[(y&3)*4+(x&3)]<al*(1.35-d))px[p]=col}}
@@ -112,9 +116,9 @@ function present(ctx,t){const{W,H,px}=t,img=t.img||(t.img=new ImageData(new Uint
   ctx.putImageData(img,0,0)}
 
 /* ---------- models: local +z is forward ---------- */
-const mesh=()=>({p:[],n:[],c:[]});
+const mesh=(mat=0)=>({p:[],n:[],c:[],t:[],mat});
 const nrm=(a,b,c)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=hypot(...n)||1;return n.map(q=>q/l)};
-const tri=(m,a,b,c,k,na,nb,nc)=>{const n=na||nrm(a,b,c);m.p.push(...a,...b,...c);m.n.push(...n,...(nb||n),...(nc||n));m.c.push(...k)};
+const tri=(m,a,b,c,k,na,nb,nc)=>{const n=na||nrm(a,b,c);m.p.push(...a,...b,...c);m.n.push(...n,...(nb||n),...(nc||n));m.c.push(...k);m.t.push(m.mat)};
 const quad=(m,a,b,c,d,k)=>{tri(m,a,b,c,k);tri(m,a,c,d,k)};
 function box(m,x,y,z,w,h,d,k){w/=2;h/=2;d/=2;const P=(a,b,c)=>[x+a*w,y+b*h,z+c*d];
   quad(m,P(-1,1,-1),P(1,1,-1),P(1,1,1),P(-1,1,1),k);quad(m,P(-1,-1,-1),P(1,-1,-1),P(1,-1,1),P(-1,-1,1),k);quad(m,P(-1,-1,-1),P(1,-1,-1),P(1,1,-1),P(-1,1,-1),k);quad(m,P(-1,-1,1),P(1,-1,1),P(1,1,1),P(-1,1,1),k);quad(m,P(-1,-1,-1),P(-1,1,-1),P(-1,1,1),P(-1,-1,1),k);quad(m,P(1,-1,-1),P(1,1,-1),P(1,1,1),P(1,-1,1),k)}
@@ -124,39 +128,42 @@ const wing=(m,x0,z0,z1,x1,z2,z3,y,dy,k)=>{for(const s of[-1,1])quad(m,[s*x0,y,z0
 const fin=(m,x,y0,z0,z1,y1,z2,z3,k)=>quad(m,[x,y0,z0],[x,y0,z1],[x,y1,z2],[x,y1,z3],k);
 const G=[96,118,74],DG=[66,84,56],ST=[206,210,206],DK=[52,56,60],RED=[205,52,42],WH=[242,238,226],YL=[240,200,70];
 const MD={};
-{ let m=MD.bomber=mesh();tube(m,0,0,[[-30,.8],[-20,2.6],[18,3.2],[26,2.6,DK],[31,.6]],[150,156,140]);wing(m,2.5,-4,10,34,-14,-9,1.5,2,[126,134,118]);wing(m,1,-29,-22,12,-33,-29,1,1,[126,134,118]);fin(m,0,1,-30,-18,14,-28,-34,[126,134,118]);for(const x of[-22,-12,12,22])tube(m,x,-1.5,[[-6,1],[0,1.7],[5,1.5]],DK,6);box(m,0,1.2,10,6.6,.9,3,YL);
-  m=MD.spy=mesh();tube(m,0,0,[[-18,.8],[-10,1.6],[10,1.6],[18,.3]],[46,48,62]);wing(m,1,-3,4,36,-4,-1,.4,1.5,[58,60,76]);wing(m,.5,-18,-14,8,-19,-16,.6,0,[58,60,76]);fin(m,0,.6,-19,-13,9,-18,-21,[58,60,76]);box(m,0,-1.7,4,1.6,1,2.4,WH);
-  const jet=(a,b,nose)=>{const m=mesh();tube(m,0,0,[[-13,1.7,DK],[-12,2],[2,2],[10,1.3,nose],[17,.2]],a);wing(m,1.5,-10,5,11,-11,-7,0,-.4,b);wing(m,1.5,-15,-10,6,-17,-14,0,-.6,b);for(const x of[-1.4,1.4])fin(m,x,1,-14,-6,7.5,-13,-16,b);tube(m,0,1.7,[[-1,.2],[2,1.1],[6,.9],[8,.1]],[120,190,200],6);box(m,-5,-1.3,-4,1.1,1.1,7,DK);box(m,5,-1.3,-4,1.1,1.1,7,DK);return m};
+{ let m=MD.bomber=mesh(3);tube(m,0,0,[[-30,.8],[-20,2.6],[18,3.2],[26,2.6,DK],[31,.6]],[150,156,140]);wing(m,2.5,-4,10,34,-14,-9,1.5,2,[126,134,118]);wing(m,1,-29,-22,12,-33,-29,1,1,[126,134,118]);fin(m,0,1,-30,-18,14,-28,-34,[126,134,118]);for(const x of[-22,-12,12,22])tube(m,x,-1.5,[[-6,1],[0,1.7],[5,1.5]],DK,6);box(m,0,1.2,10,6.6,.9,3,YL);
+  m=MD.spy=mesh(3);tube(m,0,0,[[-18,.8],[-10,1.6],[10,1.6],[18,.3]],[46,48,62]);wing(m,1,-3,4,36,-4,-1,.4,1.5,[58,60,76]);wing(m,.5,-18,-14,8,-19,-16,.6,0,[58,60,76]);fin(m,0,.6,-19,-13,9,-18,-21,[58,60,76]);box(m,0,-1.7,4,1.6,1,2.4,WH);
+  const jet=(a,b,nose)=>{const m=mesh(4);tube(m,0,0,[[-13,1.7,DK],[-12,2],[2,2],[10,1.3,nose],[17,.2]],a);wing(m,1.5,-10,5,11,-11,-7,0,-.4,b);wing(m,1.5,-15,-10,6,-17,-14,0,-.6,b);for(const x of[-1.4,1.4])fin(m,x,1,-14,-6,7.5,-13,-16,b);tube(m,0,1.7,[[-1,.2],[2,1.1],[6,.9],[8,.1]],[120,190,200],6);box(m,-5,-1.3,-4,1.1,1.1,7,DK);box(m,5,-1.3,-4,1.1,1.1,7,DK);return m};
   MD.jet=jet([188,150,104],[150,116,80],WH);MD.weasel=jet([110,120,128],[86,96,104],RED);
-  m=MD.jammer=mesh();tube(m,0,0,[[-24,1],[-14,3.4],[16,3.6],[22,2.4,DK],[25,.8]],[190,150,190]);wing(m,3,-2,7,32,-1,4,2,1,[160,120,164]);wing(m,1,-23,-17,11,-23,-19,1,0,[160,120,164]);fin(m,0,1,-24,-15,12,-22,-25,[160,120,164]);tube(m,0,-4,[[5,11],[7.5,11],[8.4,2]],WH,12,true);
-  m=MD.v75=mesh();tube(m,0,0,[[-7.5,.85,DG],[-3,.85,DG],[-2.9,.55],[5,.55],[7.8,.05]],ST);for(const[z0,z1,s]of[[-7.4,-4.4,2.3],[-2.4,.6,1.7],[4,4.8,1]]){wing(m,.4,z0,z1,s,z0,z0+.8,0,0,RED);for(const d of[-1,1])fin(m,0,d*.4,z0,z1,d*s,z0+.8,z0,RED)}
-  m=MD.v125=mesh();tube(m,0,0,[[-4,.7,G],[-1,.7,G],[-.9,.45],[3.4,.45],[4.8,.05]],WH);for(const[z0,z1,s]of[[-4,-2,1.7],[-.4,1,1.1]]){wing(m,.3,z0,z1,s,z0,z1-.3,0,0,DK);for(const d of[-1,1])fin(m,0,d*.3,z0,z1,d*s,z1-.3,z0,DK)}
+  m=MD.jammer=mesh(3);tube(m,0,0,[[-24,1],[-14,3.4],[16,3.6],[22,2.4,DK],[25,.8]],[190,150,190]);wing(m,3,-2,7,32,-1,4,2,1,[160,120,164]);wing(m,1,-23,-17,11,-23,-19,1,0,[160,120,164]);fin(m,0,1,-24,-15,12,-22,-25,[160,120,164]);tube(m,0,-4,[[5,11],[7.5,11],[8.4,2]],WH,12,true);
+  m=MD.v75=mesh(6);tube(m,0,0,[[-7.5,.85,DG],[-3,.85,DG],[-2.9,.55],[5,.55],[7.8,.05]],ST);for(const[z0,z1,s]of[[-7.4,-4.4,2.3],[-2.4,.6,1.7],[4,4.8,1]]){wing(m,.4,z0,z1,s,z0,z0+.8,0,0,RED);for(const d of[-1,1])fin(m,0,d*.4,z0,z1,d*s,z0+.8,z0,RED)}
+  m=MD.v125=mesh(6);tube(m,0,0,[[-4,.7,G],[-1,.7,G],[-.9,.45],[3.4,.45],[4.8,.05]],WH);for(const[z0,z1,s]of[[-4,-2,1.7],[-.4,1,1.1]]){wing(m,.3,z0,z1,s,z0,z1-.3,0,0,DK);for(const d of[-1,1])fin(m,0,d*.3,z0,z1,d*s,z1-.3,z0,DK)}
   m=MD.base=mesh();tube(m,0,0,[[0,3.6],[.7,3.4],[.8,1.4],[2.4,1.2]],G,10,true);box(m,0,1,-4,1,.6,5,DG);box(m,0,1,4,1,.6,5,DG);
   m=MD.rail=mesh();box(m,0,-1.2,-1,.7,.7,13,DG);box(m,0,-1.6,-4,2.2,1,2,G);
   m=MD.rail4=mesh();box(m,0,-.4,-.5,9,.6,1.2,G);for(const x of[-3.6,-1.3,1.3,3.6])box(m,x,-.7,0,.5,.5,8,DG);
-  m=MD.van=mesh();box(m,0,1.9,0,4,2.8,7,G);box(m,0,2.3,-3.55,2,1.2,.1,DK);for(const x of[-2,2])for(const z of[-2.4,2.4])box(m,x,.6,z,.6,1.2,1.4,DK);
-  m=MD.fan=mesh();box(m,0,1.2,0,7,.7,1.4,ST);box(m,-2.7,3.4,0,.9,5,1.6,ST);tube(m,1.6,3.2,[[-.2,1.5],[.3,1.7]],ST,10);
+  m=MD.van=mesh(3);box(m,0,1.9,0,4,2.8,7,G);box(m,0,2.3,-3.55,2,1.2,.1,DK);for(const x of[-2,2])for(const z of[-2.4,2.4])box(m,x,.6,z,.6,1.2,1.4,DK);
+  m=MD.fan=mesh(3);box(m,0,1.2,0,7,.7,1.4,ST);box(m,-2.7,3.4,0,.9,5,1.6,ST);tube(m,1.6,3.2,[[-.2,1.5],[.3,1.7]],ST,10);
   m=MD.low=mesh();quad(m,[-3.4,1,.4],[-2.4,.3,.4],[.6,3.9,.4],[-.4,4.6,.4],ST);quad(m,[3.4,1,.4],[2.4,.3,.4],[-.6,3.9,.4],[.4,4.6,.4],ST);tube(m,0,1.9,[[0,1.1],[.6,1.3]],G,10);
-  m=MD.dacha=mesh();const MT=[128,196,176];box(m,0,6,0,26,12,18,MT);box(m,0,5,-9.2,24,.5,.6,WH);for(const x of[-8,0,8]){box(m,x,8.5,-9.1,3.2,4,.3,WH);box(m,x,8.5,-9.3,2.2,3,.2,[255,226,130])}box(m,0,2.4,-9.2,3.4,4.8,.4,[150,70,50]);quad(m,[-15,11.5,-11],[15,11.5,-11],[15,20,0],[-15,20,0],RED);quad(m,[-15,11.5,11],[15,11.5,11],[15,20,0],[-15,20,0],RED);for(const x of[-13,13])tri(m,[x,12,-9],[x,12,9],[x,19.5,0],MT);box(m,7,19,3,2.4,6,2.4,[150,70,50]);
-  m=MD.green=mesh();const GL=[176,226,222];box(m,0,2.5,0,14,5,9,GL);quad(m,[-7.4,5,-5],[7.4,5,-5],[7.4,9,0],[-7.4,9,0],GL);quad(m,[-7.4,5,5],[7.4,5,5],[7.4,9,0],[-7.4,9,0],GL);for(let i=0;i<5;i++){box(m,-6+i*3,2.5,-4.6,.5,5,.3,WH);box(m,-4.6+i*2.6,1.8+i%2,-4.7,1.1,1.1,.3,RED)}
-  m=MD.sauna=mesh();tube(m,0,4,[[-7,4.4],[7,4.4]],[160,106,64],10);quad(m,[-3,1,-7],[3,1,-7],[3,7,-7],[-3,7,-7],[130,82,50]);box(m,0,3.4,-7.2,2.4,4.4,.3,[90,56,36]);box(m,2,9,2,1,4,1,DK);
+  m=MD.dacha=mesh(2);const MT=[128,196,176];box(m,0,6,0,26,12,18,MT);box(m,0,5,-9.2,24,.5,.6,WH);for(const x of[-8,0,8]){box(m,x,8.5,-9.1,3.2,4,.3,WH);box(m,x,8.5,-9.3,2.2,3,.2,[255,226,130])}box(m,0,2.4,-9.2,3.4,4.8,.4,[150,70,50]);m.mat=1;quad(m,[-15,11.5,-11],[15,11.5,-11],[15,20,0],[-15,20,0],RED);quad(m,[-15,11.5,11],[15,11.5,11],[15,20,0],[-15,20,0],RED);m.mat=2;for(const x of[-13,13])tri(m,[x,12,-9],[x,12,9],[x,19.5,0],MT);box(m,7,19,3,2.4,6,2.4,[150,70,50]);
+  m=MD.green=mesh(5);const GL=[176,226,222];box(m,0,2.5,0,14,5,9,GL);quad(m,[-7.4,5,-5],[7.4,5,-5],[7.4,9,0],[-7.4,9,0],GL);quad(m,[-7.4,5,5],[7.4,5,5],[7.4,9,0],[-7.4,9,0],GL);for(let i=0;i<5;i++){box(m,-6+i*3,2.5,-4.6,.5,5,.3,WH);box(m,-4.6+i*2.6,1.8+i%2,-4.7,1.1,1.1,.3,RED)}
+  m=MD.sauna=mesh(2);tube(m,0,4,[[-7,4.4],[7,4.4]],[160,106,64],10);quad(m,[-3,1,-7],[3,1,-7],[3,7,-7],[-3,7,-7],[130,82,50]);box(m,0,3.4,-7.2,2.4,4.4,.3,[90,56,36]);box(m,2,9,2,1,4,1,DK);
   m=MD.statue=mesh();box(m,0,2,0,5,4,5,[200,196,186]);tube(m,0,0,[[4,1.8],[9,1.5],[9.2,1],[11.6,1],[11.7,1.7],[12.4,1.7],[12.6,.4]],YL,8,true);box(m,2,8.6,-1.4,.9,.9,4,YL);
-  m=MD.cow=mesh();box(m,0,2.2,0,2,1.9,4,WH);box(m,.2,2.4,-.6,2.1,1.7,1.3,DK);box(m,0,3,2.6,1.2,1.3,1.5,DK);for(const x of[-.7,.7])for(const z of[-1.5,1.5])box(m,x,.6,z,.4,1.3,.4,WH);
+  m=MD.cow=mesh(6);box(m,0,2.2,0,2,1.9,4,WH);box(m,.2,2.4,-.6,2.1,1.7,1.3,DK);box(m,0,3,2.6,1.2,1.3,1.5,DK);for(const x of[-.7,.7])for(const z of[-1.5,1.5])box(m,x,.6,z,.4,1.3,.4,WH);
   m=MD.tree=mesh();tube(m,0,0,[[0,.7,[96,70,52]],[3,.6],[3.1,4],[13,.1]],[70,98,66],5,true);
   m=MD.chute=mesh();tube(m,0,0,[[7,5],[9,4],[10.5,.3]],[240,120,70],8,true);tube(m,0,0,[[7,5],[1.5,.2]],WH,4,true);box(m,0,0,0,1.2,2.6,1.2,DG);
   m=MD.crater=mesh();tube(m,0,0,[[.2,8,[90,70,56]],[1.4,6,[60,48,42]],[.3,2,[40,34,32]]],[60,48,42],9,true);
-  m=MD.crate=mesh();box(m,0,3,0,14,.5,14,[190,146,92]);for(const x of[-7,7])box(m,x,1.4,0,.5,2.8,14,[170,126,76]);
-  m=MD.head=mesh();const SK=[236,176,140];tube(m,0,0,[[-3.6,2],[-3,3],[1.5,3.1],[2.6,2.8]],SK,10,true);box(m,0,-.4,-3.2,1,1.5,1.2,[222,140,112]);for(const s of[-1,1]){box(m,s*1.25,.7,-2.95,.9,.7,.4,WH);box(m,s*1.15,.65,-3.2,.4,.5,.2,DK);box(m,s*1.25,1.45,-3.1,1.5,.45,.5,[230,230,224]);box(m,s*1.3,-1.45,-3.2,2.2,.8,.9,[230,230,224]);box(m,s*3.1,0,0,.5,1.4,1,SK)}tube(m,0,0,[[2,3.25,RED],[3,3.3,G],[4.3,4.9,G],[5,4.6,G],[5.1,.1]],G,12,true);box(m,0,2,-3.5,4,.35,1.8,DK);box(m,0,3.4,-3.7,1.1,1.1,.4,YL);tube(m,0,0,[[-8,6.4],[-4.6,4.4],[-4,2]],[84,104,72],8,true);for(const s of[-1,1])box(m,s*4.6,-4.9,0,3,.4,3,YL);for(let i=0;i<4;i++)box(m,1.4+i*1,-6.2,-5.2,.8,1.1,.4,i%2?YL:RED);
-  m=MD.jaw=mesh();box(m,0,-2.5,-2.9,1.7,.8,.5,[120,40,36]);
+  m=MD.crate=mesh(2);box(m,0,3,0,14,.5,14,[190,146,92]);for(const x of[-7,7])box(m,x,1.4,0,.5,2.8,14,[170,126,76]);
+  m=MD.head=mesh(6);const SK=[236,176,140];tube(m,0,0,[[-3.6,2],[-3,3],[1.5,3.1],[2.6,2.8]],SK,10,true);box(m,0,-.4,-3.2,1,1.5,1.2,[222,140,112]);for(const s of[-1,1]){box(m,s*1.25,.7,-2.95,.9,.7,.4,WH);box(m,s*1.15,.65,-3.2,.4,.5,.2,DK);box(m,s*1.25,1.45,-3.1,1.5,.45,.5,[230,230,224]);box(m,s*1.3,-1.45,-3.2,2.2,.8,.9,[230,230,224]);box(m,s*3.1,0,0,.5,1.4,1,SK)}tube(m,0,0,[[2,3.25,RED],[3,3.3,G],[4.3,4.9,G],[5,4.6,G],[5.1,.1]],G,12,true);box(m,0,2,-3.5,4,.35,1.8,DK);box(m,0,3.4,-3.7,1.1,1.1,.4,YL);tube(m,0,0,[[-8,6.4],[-4.6,4.4],[-4,2]],[84,104,72],8,true);for(const s of[-1,1])box(m,s*4.6,-4.9,0,3,.4,3,YL);for(let i=0;i<4;i++)box(m,1.4+i*1,-6.2,-5.2,.8,1.1,.4,i%2?YL:RED);
+  m=MD.tractor=mesh(6);const BL=[58,110,176];box(m,2.4,2.9,0,5.4,1.9,2.2,BL);box(m,-1.8,3.6,0,3,3,3,BL);for(const z of[-1.3,1.3])for(const x of[-3,-.6])box(m,x,6,z,.3,2.6,.3,DK);box(m,-1.8,7.4,0,3.6,.4,3.6,RED);box(m,3.6,5,0,.4,2.4,.4,DK);box(m,-1.8,5.9,0,1,1.4,1,[236,176,140]);for(const z of[-2.3,1.5]){tube(m,-2,2.3,[[z,.2,YL],[z+.05,2.3],[z+.75,2.3],[z+.8,.2]],DK,10);tube(m,3.8,1.3,[[z+.2,.2,YL],[z+.25,1.3],[z+.7,1.3],[z+.75,.2]],DK,8)}
+  m=MD.pole=mesh(2);box(m,0,7,0,.6,14,.6,[110,80,60]);box(m,0,12.6,0,4.6,.4,.4,[110,80,60]);
+  m=MD.fence=mesh(2);for(let i=0;i<9;i++)box(m,-16+i*4,1.5,0,.6,3,.4,WH);box(m,0,2.3,0,33,.4,.3,WH);box(m,0,1.1,0,33,.4,.3,WH);
+  m=MD.jaw=mesh(6);box(m,0,-2.5,-2.9,1.7,.8,.5,[120,40,36]);
 }
 const mw=new Float64Array(9);
-function inst(m,x,y,z,yaw=0,pit=0,rol=0,s=1,glow=0){const a=cos(yaw),b=sin(yaw),c=cos(pit),d=sin(pit),e=cos(rol),f=sin(rol),{p,n,c:k}=m;
+function inst(m,x,y,z,yaw=0,pit=0,rol=0,s=1,glow=0){const a=cos(yaw),b=sin(yaw),c=cos(pit),d=sin(pit),e=cos(rol),f=sin(rol),{p,n,c:k,t:mt}=m;TK=170;TD=0;
   const q=proj(x,y,z);if(!q&&hypot(x-C.x,z-C.z)>60)return;if(q&&s&&(q[0]<-T.W||q[0]>T.W*2))return;
-  for(let i=0,t=0;i<p.length;i+=9,t+=3){for(let v=0;v<3;v++){const o=i+v*3;
+  for(let i=0,t=0;i<p.length;i+=9,t+=3){const M=MATS[mt[t/3]],U=M[1],ay=abs(n[i+1]),axn=abs(n[i]),az_=abs(n[i+2]),i0=ay>=axn&&ay>=az_?0:axn>az_?2:0,i1=ay>=axn&&ay>=az_?2:1;for(let v=0;v<3;v++){const o=i+v*3;
       let X=p[o]*s,Y=p[o+1]*s,Z=p[o+2]*s,A=X*e-Y*f,B=X*f+Y*e,D=B*c+Z*d,E=Z*c-B*d;const wx=x+A*a+E*b,wy=y+D,wz=z-A*b+E*a;
       A=n[o]*e-n[o+1]*f;B=n[o]*f+n[o+1]*e;D=B*c+n[o+2]*d;E=n[o+2]*c-B*d;let nx=A*a+E*b,ny=D,nz=-A*b+E*a;
       if(nx*(wx-C.x)+ny*(wy-C.y)+nz*(wz-C.z)>0){nx=-nx;ny=-ny;nz=-nz}
-      const l=.52+.62*max(0,nx*LUX[0]+ny*LUX[1]+nz*LUX[2])+glow;vert(v,wx,wy,wz,k[t]*l,k[t+1]*l,k[t+2]*l,0,0)}flush(false)}}
+      const l=.52+.62*max(0,nx*LUX[0]+ny*LUX[1]+nz*LUX[2])+glow;vert(v,wx,wy,wz,k[t]*l,k[t+1]*l,k[t+2]*l,p[o+i0]*U+4096,p[o+i1]*U+4096)}flush(M[0])}}
 
 /* ---------- land ---------- */
 const land=(x,z)=>{const d=hypot(x,z),n=noise(x/210+9,z/210+4);return sm(190,480,d)*7*noise(x/90,z/90)+sm(300,1000,abs(x))*(30+190*n)+sm(1550,2350,z)*(90+230*n)+sm(250,900,-z)*(30+110*n)};
@@ -166,32 +173,37 @@ const xs=[...ax.slice(1).reverse().map(v=>-v),...ax],zs=[...bz.slice(1).reverse(
 const LH=new Float32Array(NX*NZ),LL=new Float32Array(NX*NZ);
 for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const x=xs[i],z=zs[j],q=j*NX+i;LH[q]=land(x,z);const gx=land(x+12,z)-land(x-12,z),gz=land(x,z+12)-land(x,z-12),l=hypot(gx,24,gz);LL[q]=.55+.6*max(0,(-gx*LUX[0]+24*LUX[1]-gz*LUX[2])/l)}
 const FIELD=[[150,146,82],[204,170,88],[116,130,70],[176,152,84],[134,140,78],[98,118,66]],cell=[];
-for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){const h=LH[j*NX+i],f=FIELD[floor(hash(i*3+1,j*7+2)*6)],k=sm(16,70,h),t=sm(110,230,h);cell.push([0,1,2].map(c=>mix(mix(f[c],[142,104,92][c],k),[214,186,186][c],t)))}
-function drawLand(){for(let j=0,q=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++,q++){const a=j*NX+i,k=cell[q],mx=(xs[i]+xs[i+1])/2-C.x,mz=(zs[j]+zs[j+1])/2-C.z,sz=xs[i+1]-xs[i]+zs[j+1]-zs[j];if(mx*sy+mz*cy<-sz-30)continue;
-  const V=(v,o,X,Z)=>{const l=LL[o];vert(v,X,LH[o],Z,k[0]*l,k[1]*l,k[2]*l,X/3+8192,Z/3+8192)};
-  V(0,a,xs[i],zs[j]);V(1,a+1,xs[i+1],zs[j]);V(2,a+NX+1,xs[i+1],zs[j+1]);flush(true);V(0,a,xs[i],zs[j]);V(1,a+NX+1,xs[i+1],zs[j+1]);V(2,a+NX,xs[i],zs[j+1]);flush(true)}}
+for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){const h=LH[j*NX+i],f=FIELD[floor(hash(i*3+1,j*7+2)*6)],k=sm(16,70,h),t=sm(110,230,h);cell.push([0,1,2].map(c=>mix(mix(f[c],[142,104,92][c],k),[214,186,186][c],t)));cell[cell.length-1].push(h>34?ROCK:[GRASS,CROP,FURROW,SWATH,GRASS,CROP][floor(hash(i*3+1,j*7+2)*6)])}
+function drawLand(){TK=260;TD=1;for(let j=0,q=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++,q++){const a=j*NX+i,k=cell[q],tt=k[3],mx=(xs[i]+xs[i+1])/2-C.x,mz=(zs[j]+zs[j+1])/2-C.z,sz=xs[i+1]-xs[i]+zs[j+1]-zs[j];if(mx*sy+mz*cy<-sz-30)continue;
+  const V=(v,o,X,Z)=>{const l=LL[o];vert(v,X,LH[o],Z,k[0]*l,k[1]*l,k[2]*l,X/2.4+8192,Z/2.4+8192)};
+  V(0,a,xs[i],zs[j]);V(1,a+1,xs[i+1],zs[j]);V(2,a+NX+1,xs[i+1],zs[j+1]);flush(tt);V(0,a,xs[i],zs[j]);V(1,a+NX+1,xs[i+1],zs[j+1]);V(2,a+NX,xs[i],zs[j+1]);flush(tt)}}
 const trees=[];for(let i=0;trees.length<90&&i<900;i++){const x=(hash(i,5)-.5)*900,z=hash(i,9)*900+50;if(abs(x)>95||z>240)if(noise(x/70,z/70)>.52)trees.push([x,land(x,z)-.5,z,.8+hash(i,2)*.8])}
 const cows=[[-95,170],[-112,185],[-80,196],[-130,160],[128,196],[-70,150]].map(([x,z],i)=>({x,z,y:0,v:0,a:i*1.7}));
 
 /* ---------- the two systems. Shapes are [range, altitude] ---------- */
 const SYS=[
  {name:'S-75',env:[[150,200],[190,130],[1080,130],[1190,220],[1170,380],[1020,500],[480,515],[260,420]],lo:130,hi:515,far:1190,n:3,reload:3.4,fly:3},
- {name:'S-125',env:[[30,14],[500,14],[555,60],[525,165],[410,238],[190,238],[70,130]],lo:14,hi:238,far:555,n:4,reload:2.1,fly:2}];
+ {name:'S-125',env:[[30,14],[500,14],[555,60],[525,165],[410,238],[190,238],[70,130]],lo:14,hi:238,far:555,n:4,reload:1.8,fly:2}];
 const inside=(P,x,y)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>y)!==(P[j][1]>y)&&x<(P[j][0]-P[i][0])*(y-P[i][1])/(P[j][1]-P[i][1])+P[i][0])r=!r;return r};
 const reach=(s,e)=>e.type!=='jammer'&&inside(SYS[s].env,hypot(e.x,e.z),e.y);
 const why=(s,e)=>{const S=SYS[s],r=hypot(e.x,e.z);return reach(s,e)?'In reach':r>S.far?'Too far':e.y<S.lo?'Too low':e.y>S.hi?'Too high':r<300?'Too close':'Too far'};
+const TALK={bomber:['Are we there yet?','Who packed the piano?','I spy with my little eye\u2026'],spy:['Say cheese!','Nice bathrobe!','Work it, General!'],jet:['Can\u2019t touch this!','Nice hedge!','Limbo champion!','Wheeee!','Mind your tomatoes!'],weasel:['Here, radar radar\u2026'],jammer:['\u266a La la la \u266a']};
+const TALK2={...TALK,jet:['Same as last time, lads!','Easy money!','Tomatoes, here we come!'],weasel:['Here, radar radar\u2026','I can smell your radar'],jammer:['\u266a Can\u2019t reach me \u266a']};
+const OHNO=['Wait. That\u2019s new.','Since WHEN?!','That\u2019s cheating!','Mum?','Up! UP! No, down!'],JUMP=['Rude!','I was on LEAVE tomorrow!','Tell my wife I\u2019m fine!','That was a rental!','Worth it!','My sandwich!'];
+const MEDAL=['Order of the Adequate Aim, third class','Medal for Defence of the Bathrobe','Ribbon for Watching It Happen','Commemorative Spoon','Hero of the Tomato, first class','Golden Hammer for Radar Repair','the statue\u2019s spare arm'];
 const KIND={bomber:{v:43,y:300,r:26,nm:'Bomber'},spy:{v:58,y:465,r:26,nm:'Spy plane'},jet:{v:76,y:27,r:15,nm:'Low jet'},weasel:{v:56,y:215,r:15,nm:'Radar hunter'},jammer:{v:0,y:330,r:30,nm:'Jammer'}};
 const WAVES=[
- {t:'Slow and fat',p:'Bombers, up high, in no hurry. The S-75 goes wherever you point.\nFire, then keep the sight on the target until something explodes.',go:'Raise the radar',s:[[1,'bomber',-120],[9,'bomber',160],[17,'bomber',-20]]},
- {t:'The tourist',p:'A spy plane wants holiday snaps of me in my bathrobe. It is very high. You are allowed to be rude.',go:'No photos',s:[[1,'spy',-260],[8,'bomber',120],[17,'jet',-60]],prop:'green'},
- {t:'Under the table',p:'My tomatoes. MY TOMATOES. They came in under your radar floor!\nLook at the scope: below the yellow shape, the S-75 cannot touch them.',go:'Try anyway',s:[[1,'bomber',-150],[6,'jet',90],[8,'jet',-110],[14,'bomber',140]],prop:'sauna'},
- {t:'Now it is personal',p:'The sauna is gone. I am a cold, angry man with no tomatoes.\nHold on for one more wave. I have made a telephone call.',go:'Hold the line',s:[[1,'bomber',60],[4,'jet',-80],[6,'jet',110],[9,'spy',240],[12,'jet',0],[17,'jet',60]],prop:'statue'},
- {t:'Payback',p:'Six of the same jets, flying at the same height, feeling just as clever.\nHold the sight near one until it locks, then fire. It steers itself.',go:'Say hello',s:[[1,'jet',-90],[4,'jet',110],[8,'jet',20],[12,'jet',-130],[13.5,'jet',140],[18,'jet',-20]]},
- {t:'Something hunts the radar',p:'These ones shoot missiles that ride your own radar beam home.\nWhen the alarm sounds, switch the radar off (R). Count to two. Switch it on again.',go:'Lights out',s:[[1,'weasel',-140],[9,'jet',70],[14,'bomber',150],[18,'weasel',120],[23,'jet',-90]]},
- {t:'Everybody, all at once',p:'High, low and nasty. Use both systems.\nThe purple one far away is a jammer. Neither missile reaches him. He knows.',go:'Positions!',s:[[0,'jammer',-250],[1,'bomber',-140],[4,'jet',90],[8,'spy',-240],[11,'jet',-100],[13,'weasel',130],[18,'bomber',100],[21,'jet',30],[23,'jet',-60],[28,'weasel',-120],[31,'bomber',-30]]}];
+ {t:'Slow and fat',p:'Three bombers, shaped like cows and flown like them. The S-75 goes wherever you point.\nFire, then keep the sight on the target until something explodes.',go:'Raise the radar',z:1120,s:[[0,'bomber',-120],[4,'bomber',150],[6.5,'bomber',-20]]},
+ {t:'The tourist',p:'A spy plane wants a photograph of me in my bathrobe. It is a short bathrobe. For the good of all nations, shoot it down.',go:'No photos',z:1130,s:[[0,'spy',-260],[3,'bomber',120],[6,'jet',-60]],prop:'green'},
+ {t:'Under the table',p:'My tomatoes. MY TOMATOES. They came in under your radar floor!\nLook at the scope: below the yellow shape, the S-75 cannot touch them.',go:'Try anyway',z:1200,s:[[0,'bomber',-150],[2.5,'jet',90],[4,'jet',-110],[7,'bomber',140]],prop:'sauna'},
+ {t:'Now it is personal',p:'The sauna is gone. I am a cold, angry man with no tomatoes.\nHold on for one more wave. I have made a telephone call.',go:'Hold the line',z:1250,s:[[0,'bomber',60],[2,'jet',-80],[3.5,'jet',110],[6,'spy',240],[8,'jet',0],[9,'jet',60]],prop:'statue'},
+ {t:'Payback',p:'Six of the same jets, at the same height, with the same silly grins. They do not know about the parcel.\nHold the sight near one until it locks, then fire. It steers itself.',go:'Say hello',s:[[1,'jet',-90],[4,'jet',110],[8,'jet',20],[12,'jet',-130],[13.5,'jet',140],[18,'jet',-20]]},
+ {t:'Something hunts the radar',p:'These ones shoot missiles that ride your radar beam home, like a drunk following a handrail.\nWhen the alarm sounds, switch the radar off (R). Count to two. Switch it on again.',go:'Lights out',s:[[1,'weasel',-140],[9,'jet',70],[14,'bomber',150],[18,'weasel',120],[23,'jet',-90]]},
+ {t:'Everybody, all at once',p:'High, low and nasty. Use both systems.\nThe purple one far away is a jammer. Neither missile can reach him. He knows. He has brought a gramophone.',go:'Positions!',s:[[0,'jammer',-250],[0,'bomber',-140],[6,'jet',90],[10,'spy',-240],[16,'jet',-100],[20,'weasel',130],[25,'jet',30],[29,'bomber',100],[35,'jet',60],[36.5,'jet',-60]]}];
 
 /* ---------- state ---------- */
 let mode='title',wave=0,tm=0,time=0,sys=0,own=false,radar=true,radOff=0,radDead=0,patience=5,shake=0,tick=0,shots=0,kills=0,stat=0,flash=0,envT=1,lockE=null,lockT=0,sayT=0,talk=0,misses=0,lastWhy=0;
+let pmax=5,tries=0;
 let foes=[],miss=[],parts=[],bombs=[],arms=[],wrecks=[],chutes=[],queue=[];
 const rails=[[0,0,0],[0,0,0,0]],props={green:1,sauna:1,statue:1},spots={green:[122,118],sauna:[22,150],statue:[66,82],dacha:[74,130]};
 const LP=[[-26,24],[-46,40],[-64,18]],Q=[27,30],EYE={x:0,y:9.5,z:-30,yaw:0,pitch:0},ptr={x:0,y:-.35};
@@ -203,6 +215,7 @@ const audio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)(
 const hiss=(f0,f1,d,v)=>{if(!AC||muted)return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),t=AC.currentTime;s.buffer=nb;s.loop=true;f.type='lowpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(AC.destination);s.start();s.stop(t+d)};
 const beep=(a,b,d,v=.05,ty='square')=>{if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.linearRampToValueAtTime(b,t+d);g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(AC.destination);o.start();o.stop(t+d)};
 
+let hunted=false;const trc={x:-120,y:0,z:235,v:0,a:0,d:1};
 /* ---------- action ---------- */
 const part=(x,y,z,vx,vy,vz,life,r0,r1,c0,c1,a=.9)=>{if(parts.length>520)parts.shift();parts.push({x,y,z,vx,vy,vz,t:0,life,r0,r1,c0,c1,a})};
 const FIRE=[255,232,150],EMB=[232,96,44],SMK=[96,84,88],PALE=[238,228,220];
@@ -219,22 +232,24 @@ function fire(){if(mode!=='play')return;const S=SYS[sys],R=rails[sys],i=R.findIn
   miss.push({s:sys,x:p[0],y:p[1],z:p[2],d:sys?[0,.5,.87]:[.05,.62,.78],v:sys?150:95,age:0,tgt:sys?lockE:null,lost:false,pt:0});
   for(let k=0;k<10;k++)part(p[0],2,p[2],(rnd()-.5)*24,rnd()*5,-rnd()*22,1.3+rnd(),2,8,PALE,[200,176,160],.8);hiss(3200,240,1.7,.28);if(!calm)shake=max(shake,2)}
 function near(lim){let b=null,bd=lim;const X=(ptr.x+1)*T0.W/2,Y=(1-ptr.y)*T0.H/2;aimCam(T0,EYE);for(const e of foes){const p=proj(e.x,e.y,e.z);if(!p)continue;const d=hypot(p[0]-X,p[1]-Y);if(d<bd){bd=d;b=e}}return b}
-const KQ={bomber:['That was a big one. Mind the falling pieces.','Splendid! It landed in my neighbour\u2019s field.','He was carrying a piano. I heard it.'],spy:['No photographs, please.','He got a lovely picture of the missile.'],jet:['Not so clever at THAT height now!','Under the radar, over the hedge, into the pond.','For the tomatoes!'],weasel:['The hunter is now a gatherer. Of wreckage.','Bad dog.']};
-function kill(e){e.dead=true;kills++;boom(e.x,e.y,e.z,1.5);wrecks.push({...e,vy:4,rs:(rnd()-.5)*7,pt:0});chutes.push({x:e.x,y:e.y+6,z:e.z,t:0});say(pick(KQ[e.type]),3.2);if(e===lockE)lockE=null;flash=.12}
+const KQ={bomber:['Splendid! It landed on my neighbour. Sorry. On my neighbour\u2019s FIELD.','He was carrying a piano. I heard it.','Timber!','Excellent. Free aluminium.'],spy:['No photographs, please.','He got a lovely picture of the missile.'],jet:['Limbo THIS.','Under the radar, over the hedge, into the pond.','For the tomatoes!','And THAT is for the sauna!','I have not smiled since the war. I am smiling.','Put his hat on the wall.'],weasel:['The hunter is now a gatherer. Of wreckage.','Bad dog. No biscuit.','He sniffed the wrong van.']};
+function kill(e){e.dead=true;kills++;boom(e.x,e.y,e.z,1.5);wrecks.push({...e,vy:4,rs:(rnd()-.5)*7,pt:0});chutes.push({x:e.x,y:e.y+6,z:e.z,t:0,b:pick(JUMP)});say(pick(KQ[e.type]),3.2);if(e===lockE)lockE=null;flash=.12}
 function hurt(t){patience--;say(t,4);cups();if(patience<=0)end(false)}
-const cups=()=>{$('cups').textContent='\u2665'.repeat(max(0,patience))+'\u2661'.repeat(5-max(0,patience))};
+const cups=()=>{$('cups').textContent='\u2665'.repeat(max(0,patience))+'\u2661'.repeat(pmax-max(0,patience))};
 function lose(m,t){if(m.lost)return;m.lost=true;m.wob=rnd()*6;if(t)say(t,3)}
-const LOW=['Too low! The missile is tracking a hedge.','It has locked on to a tractor. A good tractor.','Ground clutter! It is chasing a cow.','You cannot hit what is under the yellow shape.'];
+let tq=0;const stray=m=>{if(trc.y<=0&&!miss.some(o=>o.trk)&&(!hunted||rnd()<.4)){hunted=true;m.lost=m.trk=true}};const TRQ=['It turned round and hit the TRACTOR. The one thing in the field with no wings!','Igor, stop parking underneath the war.','Two more payments and that tractor was ours.','The tractor again. I think the missile has feelings about him.'];
+const LOW=['Too low! The missile is tracking a hedge.','It has seen a tractor. Oh no. It LIKES the tractor.','Ground clutter! It is chasing a cow.','You cannot hit what is under the yellow shape.'];
 
 function step(dt){time+=dt;stat=max(0,stat-dt);flash=max(0,flash-dt);shake*=Math.pow(.02,dt);envT=min(1,envT+dt/1.6);
   if(sayT>0&&(sayT-=dt)<=0)$('radio').hidden=true;talk=max(0,talk-dt);
   for(const c of cows){c.v-=26*dt;c.y=max(0,c.y+c.v*dt)}
+  if(trc.y>0||trc.v>0){trc.v-=20*dt;trc.y+=trc.v*dt;trc.a+=5*dt;if(trc.y<=0){trc.y=trc.v=trc.a=0;hiss(300,60,.4,.2);if(sayT<.5)say('The tractor has landed. It still runs. Of course it still runs.',3)}}else{trc.x+=trc.d*8*dt;if(trc.x>30)trc.d=-1;if(trc.x<-190)trc.d=1}
   for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.vx*=1-1.2*dt;p.vz*=1-1.2*dt;p.vy*=1-.8*dt}parts=parts.filter(p=>p.t<p.life);
   for(const k in props)if(!props[k]&&rnd()<dt*5){const s=spots[k];part(s[0],2,s[1],2,7,0,2.6,2,7,[120,100,96],SMK,.45)}
   for(const w of wrecks){w.vy-=16*dt;w.y+=w.vy*dt;w.x+=(w.vx||0)*dt;w.z-=KIND[w.type].v*.8*dt;w.roll=(w.roll||0)+w.rs*dt;w.pit=max(-1.1,(w.pit||0)-.5*dt);if((w.pt-=dt)<0){w.pt=.07;part(w.x,w.y,w.z,0,4,0,2,3,9,EMB,SMK,.7)}if(w.y<land(w.x,w.z)){w.dead2=true;boom(w.x,land(w.x,w.z)+3,w.z,1.1)}}wrecks=wrecks.filter(w=>!w.dead2);
   for(const c of chutes){c.t+=dt;c.y-=9*dt;c.x+=sin(c.t)*3*dt}chutes=chutes.filter(c=>c.y>land(c.x,c.z)&&c.z>-20);
   if(mode!=='play')return;
-  tm+=dt;while(queue.length&&queue[0][0]<=tm){const[,type,x]=queue.shift(),K=KIND[type];foes.push({type,x0:x,x,y:K.y,z:type==='jammer'?1420:type==='jet'?1250:1480,t:0,vx:0,roll:0,ph:rnd()*6})}
+  tm+=dt;while(queue.length&&queue[0][0]<=tm){const[,type,x]=queue.shift(),K=KIND[type];foes.push({type,x0:x,x,y:K.y,z:type==='jammer'?1420:(WAVES[wave].z||1480)-(type==='jet'?230:0),bub:pick(own?TALK2[type]:TALK[type]),bt:type==='jet'&&!own?9:type==='jammer'?1e9:3,t:0,vx:0,roll:0,ph:rnd()*6})}
   radOff=radarUp()?0:radOff+dt;if(radDead>0&&(radDead-=dt)<=0){beep(300,900,.25);say('Radar is back. It smells of burning.',2.5)}
   for(const R of rails)for(let i=0;i<R.length;i++)R[i]=max(0,R[i]-dt);
 
@@ -246,13 +261,13 @@ function step(dt){time+=dt;stat=max(0,stat-dt);flash=max(0,flash-dt);shake*=Math
     if(e.type==='jet'&&!e.wh&&e.z<330){e.wh=1;hiss(500,2600,1,.14)}
     if(e.type==='weasel'&&e.z<900&&e.z>330&&(e.cd=(e.cd||0)-dt)<=0&&radarUp()){e.cd=8.5;arms.push({x:e.x,y:e.y,z:e.z,pt:0,t:0});say('Incoming! It is following your radar beam.',3)}
     const dz=e.type==='spy'?430:e.type==='jet'?215:270;
-    if(!e.done&&e.z<dz){e.done=1;if(e.type==='spy'){flash=.25;beep(1800,900,.08);hurt('Click! He got the bathrobe.')}
+    if(!e.done&&e.z<dz){e.done=1;if(e.type==='spy'){flash=.25;beep(1800,900,.08);hurt('Click! That was my bad side. BOTH of them are my bad side.')}
       else{const pr=e.type==='jet'&&!own&&WAVES[wave].prop,k=pr&&props[pr]?pr:'dacha';bombs.push({x:e.x,y:e.y,z:e.z,a:[e.x,e.y,e.z],k,free:e.type==='jet'&&!own,t:0,T:e.type==='jet'?1.1:2})}}
     if(e.z<-260)e.dead=true}
   for(const b of bombs){b.t+=dt/b.T;const s=spots[b.k],q=min(1,b.t);b.x=mix(b.a[0],s[0],q);b.z=mix(b.a[2],s[1],q);b.y=mix(b.a[1],5,q*q);if(b.t>=1){b.dead=true;boom(s[0],7,s[1],1.7);
-      if(b.k!=='dacha'){props[b.k]=0;say({green:'THE GREENHOUSE!',sauna:'They have hit the sauna. My towel was in there.',statue:'My statue! It had my good side!'}[b.k],4)}
+      if(b.k!=='dacha'){props[b.k]=0;say({green:'THE GREENHOUSE!',sauna:'They have hit the sauna. My towel was in there. I was wearing it as a hat.',statue:'My statue! It was life-size! I am AWARE how tall it was!'}[b.k],4)}
       else if(b.free)say('A near miss. The curtains are ruined.',3);
-      else hurt(pick(['My roof! It had just been painted!','That was the good crockery.','The piano is now two pianos.','The cat is fine. The cat is furious.']))}}
+      else hurt(pick(['My roof! It had just been painted!','That was the GOOD crockery. The visitors\u2019 crockery!','The piano is now two pianos.','The cat is fine. The cat has requested a transfer.','I was in the bath. I am now in the garden, in the bath.']))}}
   if(mode!=='play')return;bombs=bombs.filter(b=>!b.dead);
 
   for(const a of arms){a.t+=dt;if(radOff>.8&&!a.lost){a.lost=true;say('It has lost you. Radar on again!',3);beep(700,1400,.2)}
@@ -261,36 +276,38 @@ function step(dt){time+=dt;stat=max(0,stat-dt);flash=max(0,flash-dt);shake*=Math
     if(l<6){a.dead=true;boom(a.x,4,a.z,1.3);if(!a.lost){radDead=7;say('Direct hit on the radar! Someone fetch a hammer.',4)}}}arms=arms.filter(a=>!a.dead);
 
   const A=ray();
-  if(sys===1&&radarUp()){const e=near(T0.H*.2);if(e&&reach(1,e)){if(e!==lockE){lockE=e;lockT=0}const was=lockT;lockT+=dt;if(was<.3&&lockT>=.3)beep(880,1320,.12)}else lockE=null}else lockE=null;
+  if(sys===1&&radarUp()){const e=near(T0.H*.2);if(e&&reach(1,e)){if(e!==lockE){lockE=e;lockT=0}const was=lockT;lockT+=dt;if(was<.3&&lockT>=.3){beep(880,1320,.12);if(e.type==='jet'&&!e.oh){e.oh=1;e.bub=pick(OHNO);e.bt=e.t+2.4}}}else lockE=null}else lockE=null;
   if(!lockE)lockT=0;
   for(const m of miss){m.age+=dt;const S=SYS[m.s],top=m.s?360:300;m.v=min(top,m.v+(m.s?320:150)*dt);let w=null,turn=m.s?3.4:1.9;
     if(radOff>.6)lose(m,'No radar, no guidance. It has gone exploring.');
-    if(m.lost){m.wob+=dt*7;w=[m.d[0]+sin(m.wob)*.5,-.35,m.d[2]+cos(m.wob)*.2];turn=2}
+    if(m.trk&&trc.y<=0){const X=trc.x-m.x,Z=trc.z-m.z,h=hypot(X,Z);w=[X,4-m.y+(h>90?34:0),Z];turn=2.7;m.v=min(m.v,215);if(h<13&&m.y<26){m.dead=true;boom(trc.x,6,trc.z,1.1);trc.v=36;chutes.push({x:trc.x,y:34,z:trc.z,t:0,b:pick(['Not again!','I have a LICENCE!','My lunch!'])});say(TRQ[tq++%TRQ.length],4);continue}}
+    else if(m.lost){m.wob+=dt*7;w=[m.d[0]+sin(m.wob)*.5,-.35,m.d[2]+cos(m.wob)*.2];turn=2}
     else if(m.s===1){const e=m.tgt;if(!e||e.dead){m.age=99}else{const q=hypot(e.x-m.x,e.y-m.y,e.z-m.z)/m.v,k=[e.x+e.vx*q-m.x,e.y-m.y+(m.age<.35?40:0),e.z-KIND[e.type].v*q-m.z];w=k}}
     else{const r=max(0,(m.x-EYE.x)*A[0]+(m.y-EYE.y)*A[1]+(m.z-EYE.z)*A[2])+100;w=[EYE.x+A[0]*r-m.x,EYE.y+A[1]*r-m.y,EYE.z+A[2]*r-m.z];if(m.age<.6)w=null}
     if(w){const l=hypot(...w)||1;w=w.map(v=>v/l);const c=clamp(w[0]*m.d[0]+w[1]*m.d[1]+w[2]*m.d[2],-1,1),an=Math.acos(c),t=an<1e-4?1:min(1,turn*dt/an);const n=m.d.map((v,i)=>mix(v,w[i],t)),q=hypot(...n)||1;m.d=n.map(v=>v/q)}
     m.x+=m.d[0]*m.v*dt;m.y+=m.d[1]*m.v*dt;m.z+=m.d[2]*m.v*dt;
     if((m.pt-=dt)<0){m.pt=.035;part(m.x-m.d[0]*6,m.y-m.d[1]*6,m.z-m.d[2]*6,0,1,0,m.s?1:1.7,m.s?1:1.5,m.s?3:5,PALE,[206,170,156],.75)}
     const R=hypot(m.x,m.z);
-    if(!m.s&&!m.lost&&m.age>2.4&&m.y<S.lo*.75)lose(m,LOW[misses++%LOW.length]);
+    if(!m.s&&!m.lost&&m.age>2.4&&m.y<S.lo*.75){lose(m,LOW[misses++%LOW.length]);stray(m)}
     if(!m.lost)for(const e of foes){if(e.dead||(m.s===0&&e.y<S.lo-10)||(m.s===1&&e!==m.tgt)||e.type==='jammer')continue;if(hypot(e.x-m.x,e.y-m.y,e.z-m.z)<KIND[e.type].r+(m.s?4:3)){kill(e);m.dead=true;m.hit=true;break}}
     if(m.dead)continue;const g=land(m.x,m.z);
+    if(m.y<g+4&&!m.s&&m.age>.5){if(!m.trk)stray(m);if(m.trk){m.y=g+4;m.d[1]=max(.15,m.d[1])}}
     if(m.y<g+1&&m.age>.5){m.dead=true;boom(m.x,g+3,m.z,1)}else if(R>S.far+70||m.y>S.hi+60||m.age>9){m.dead=true;boom(m.x,m.y,m.z,.6);if(!m.lost&&m.age<90)say(R>S.far?'Out of fuel. That is as far as it goes.':'It ran out of ideas.',2)}}
   if(miss.some(m=>m.dead)){stat=.7;miss=miss.filter(m=>!m.dead)}
   foes=foes.filter(e=>!e.dead);
   if(!own&&time-lastWhy>9){const j=foes.find(e=>e.type==='jet'&&e.z<900);if(j){lastWhy=time;say(pick(['Low jet! He is UNDER the shape. Why is he under the shape?','He just waved at me. From below.','Too low for the S-75. He can probably smell the grass.']),3.5)}}
-  if(!queue.length&&!bombs.length&&!wrecks.length&&!arms.length&&!foes.some(e=>e.type!=='jammer'))end(true)}
+  if(!queue.length&&!bombs.length&&!wrecks.length&&!arms.length&&!foes.some(e=>e.type!=='jammer'&&!(e.done&&e.z<40)))end(true)}
 
 /* ---------- flow ---------- */
 function card(t,p,b,fn){$('ct').textContent=t;$('cp').textContent=p;$('go').textContent=b;$('card').hidden=false;$('radio').hidden=true;sayT=0;talk=2.2;$('go').onclick=()=>{audio();beep(500,760,.09);fn()};document.body.classList.remove('playing');$('alarm').hidden=true}
 function brief(){mode='brief';const w=WAVES[wave];foes=[];miss=[];bombs=[];arms=[];queue=[];lockE=null;own=wave>3;for(const[i,k]of['green','sauna','statue'].entries())if(wave>i+1)props[k]=0;else props[k]=1;setSys(own&&wave===4?1:own?sys:0);
-  $('hud').hidden=false;$('wave').textContent=`Wave ${wave+1} of 7: ${w.t}`;patience=5;cups();card(w.t,w.p+(wave===0&&matchMedia('(pointer:coarse)').matches?'\nDrag on the sky to aim. Press Fire to fire.':''),w.go,start)}
-function start(){mode='play';tm=0;queue=WAVES[wave].s.map(s=>[...s]);radar=true;radDead=0;radOff=0;shots=0;kills=0;misses=0;for(const R of rails)R.fill(0);$('card').hidden=true;document.body.classList.add('playing');$('go').blur();if(wave===0)say('Keep the sight ON the bomber until it goes bang.',6)}
+  $('hud').hidden=false;$('wave').textContent=`Wave ${wave+1} of 7: ${w.t}`;patience=pmax=5+min(2,tries);cups();card(w.t,w.p+(wave===0&&matchMedia('(pointer:coarse)').matches?'\nDrag on the sky to aim. Press Fire to fire.':''),w.go,start)}
+function start(){mode='play';tm=0;queue=WAVES[wave].s.map(s=>[...s]);radar=true;radDead=0;radOff=0;shots=0;kills=0;misses=0;hunted=false;for(const R of rails)R.fill(0);$('card').hidden=true;document.body.classList.add('playing');$('go').blur();if(wave===0)say('Keep the sight ON the bomber until it goes bang.',6)}
 function end(ok){if(mode!=='play')return;mode='card';const tally=`Shot down: ${kills}. Missiles used: ${shots}.`;
-  if(!ok){card('The General would like a word',`${tally}\nHe has several, in fact, and none of them are "thank you".`,'Try that wave again',brief);return}
-  wave++;if(wave===4)return unbox();
-  if(wave>=WAVES.length){wave=0;mode='end';card('The dacha stands. Mostly.',`${tally}\nThe purple jammer is still out there, still beyond your reach, still playing music.\nThe S-200 would reach him. The S-200 is in the post.`,'Play again',()=>{props.green=props.sauna=props.statue=1;own=false;brief()});return}
-  card(pick(['Acceptable.','Not terrible.','I have seen worse.']),`${tally}\n${patience===5?'My patience is untouched. Remarkable.':'I need a cup of tea.'}`,'Next wave',brief)}
+  if(!ok){tries++;card('The General would like a word',`${tally}\nHe has several, and your mother is in two of them.\nHe has also had a biscuit, so ${tries<3?'he starts with an extra heart':'this is as patient as he gets'}.`,'Try that wave again',brief);return}
+  tries=0;const med=`You receive: ${MEDAL[wave]}.`;wave++;if(wave===4)return unbox();
+  if(wave>=WAVES.length){wave=0;mode='end';card('The dacha stands. Mostly.',`${tally}\nThe purple jammer is still out there, still out of reach, still on the same record.\nThe S-200 would reach him. The S-200 is in the post. So was the S-125, for two years.\n${med}`,'Play again',()=>{props.green=props.sauna=props.statue=1;own=false;brief()});return}
+  card(pick(patience===pmax?['Suspiciously good.','Not terrible!','I nearly clapped.']:['I have seen worse.','Acceptable. Sit down.','The house is mostly up.']),`${tally}\n${med}`,'Next wave',brief)}
 function unbox(){mode='unbox';own=true;setSys(1);envT=0;beep(400,1200,.4);for(let i=0;i<14;i++)part(Q[0]+(rnd()-.5)*12,1,Q[1]+(rnd()-.5)*12,(rnd()-.5)*20,4+rnd()*5,(rnd()-.5)*20,2,3,8,PALE,[200,170,140],.7);
   card('A parcel! The S\u2011125',`Short legs, but it reaches almost to the grass.\nLook at the scope. That new shape sits exactly where the jets have been flying.`,'Oh, yes',brief)}
 function setSys(i){if(i&&!own)return;sys=i;$('s0').setAttribute('aria-pressed',!i);$('s1').setAttribute('aria-pressed',!!i);$('s1').disabled=!own}
@@ -299,11 +316,14 @@ const tmute=()=>{muted=!muted;$('mute').textContent=muted?'Sound off (M)':'Sound
 
 /* ---------- drawing ---------- */
 const scr=$('scr'),over=$('over'),sco=$('scope'),X0=scr.getContext('2d'),XO=over.getContext('2d'),XS=sco.getContext('2d'),XT=$('tvc').getContext('2d');
-let T0=target(384,216,330);const TV=target(128,80,92),TG=target(64,64,86);
-const fit=()=>{const r=$('view').getBoundingClientRect(),a=r.width/max(1,r.height),k=devicePixelRatio||1;let H=216,W=Math.round(H*a);if(W>480){W=480;H=Math.round(W/a)}if(W<230){W=230;H=min(400,Math.round(W/a))}T0=target(W,H,max(W*.8,H*1.05));scr.width=W;scr.height=H;over.width=r.width*k;over.height=r.height*k;sco.width=sco.clientWidth*k;sco.height=sco.clientHeight*k};
+let res=296,slow=0,seen=0,T0=target(384,216,330);const TV=target(176,110,126),TG=target(96,96,129);
+const fit=()=>{const r=$('view').getBoundingClientRect(),a=r.width/max(1,r.height),k=devicePixelRatio||1;let H=res,W=Math.round(H*a);const hi=res*2.2|0,lo=res*1.05|0;if(W>hi){W=hi;H=Math.round(W/a)}if(W<lo){W=lo;H=min(res*1.9|0,Math.round(W/a))}T0=target(W,H,max(W*.8,H*1.05));scr.width=W;scr.height=H;over.width=r.width*k;over.height=r.height*k;sco.width=sco.clientWidth*k;sco.height=sco.clientHeight*k};
 const ro=new ResizeObserver(fit);ro.observe($('view'));ro.observe(sco);
 
-function world(hide){sky();fogMul=1;drawLand();
+const clouds=[];for(let i=0;i<8;i++)for(let j=0;j<6;j++)clouds.push([-2300+i*640+(hash(i,j)-.5)*330,560+hash(i,77)*620+(hash(j,i+30)-.5)*46,3300,46+hash(i+9,j)*62]);
+function world(hide){sky();for(const c of clouds)puff(c[0],c[1],c[2],c[3],255,214,196,.42);fogMul=1;drawLand();
+  for(let i=0;i<13;i++){const z=70+i*62,x=165+i*5;inst(MD.pole,x,land(x,z)-.5,z,.1)}inst(MD.fence,72,0,108,.25);
+  inst(MD.tractor,trc.x,trc.y,trc.z,trc.d>0?0:PI,0,trc.a,1.5);
   for(const t of trees)inst(MD.tree,t[0],t[1],t[2],0,0,0,t[3]);
   const s=spots;inst(MD.dacha,s.dacha[0],0,s.dacha[1],.25);for(const k of['green','sauna','statue'])inst(props[k]?MD[k]:MD.crater,s[k][0],0,s[k][1],k==='sauna'?-.3:.2);
   for(const c of cows)inst(MD.cow,c.x,c.y,c.z,c.a,0,c.y*.04);
@@ -328,7 +348,7 @@ function view(){let c=EYE;
   aimCam(T0,c);world();if(flash>0&&!calm)for(let i=0;i<T0.px.length;i+=2)T0.px[i]=0xffe8f4ff;
   const marks=foes.map(e=>[e,proj(e.x,e.y,e.z)]);present(X0,T0);hud(marks);
   const m=miss[miss.length-1];$('tv').hidden=!(m||stat>0);
-  if(m){aimCam(TV,{x:m.x+m.d[0]*9,y:max(land(m.x,m.z)+3,m.y+m.d[1]*9),z:m.z+m.d[2]*9,yaw:Math.atan2(m.d[0],m.d[2]),pitch:Math.asin(clamp(m.d[1],-.99,.99))});world(m);for(let i=0;i<128;i++)if(abs(i-64)>4&&abs(i-64)<22)TV.px[40*128+i]=0xffffffff;for(let i=0;i<80;i++)if(abs(i-40)>4&&abs(i-40)<16)TV.px[i*128+64]=0xffffffff;present(XT,TV)}
+  if(m){aimCam(TV,{x:m.x+m.d[0]*9,y:max(land(m.x,m.z)+3,m.y+m.d[1]*9),z:m.z+m.d[2]*9,yaw:Math.atan2(m.d[0],m.d[2]),pitch:Math.asin(clamp(m.d[1],-.99,.99))});world(m);for(let i=0;i<176;i++)if(abs(i-88)>5&&abs(i-88)<30)TV.px[55*176+i]=0xffffffff;for(let i=0;i<110;i++)if(abs(i-55)>5&&abs(i-55)<22)TV.px[i*176+88]=0xffffffff;present(XT,TV)}
   else if(stat>0){for(let i=0;i<TV.px.length;i++){const v=rnd()*230|0;TV.px[i]=pack(v,v,v)}present(XT,TV)}
   aimCam(TG,{x:0,y:-.6,z:-15.5,yaw:0,pitch:0});TG.px.fill(pack(214,120,96));TG.zb.fill(0);fogMul=0;const o=talk>0?abs(sin(time*17))*.9:0,yw=sin(time*1.3)*.22;inst(MD.jaw,0,-o*.6,0,yw);inst(MD.head,0,talk>0?sin(time*11)*.12:0,0,yw,0,sin(time*.9)*.05);present(gx[$('card').hidden?0:1],TG)}
 const gx=[...document.querySelectorAll('.gen')].map(c=>c.getContext('2d'));
@@ -339,6 +359,9 @@ function hud(marks){const k=devicePixelRatio||1,W=over.width/k,H=over.height/k,q
   if(radarUp())for(const[e,p]of marks){if(!p)continue;const X=p[0]*qx,Y=p[1]*qy,r=clamp(KIND[e.type].r*1.2*T0.f/p[2]*qx,13,90),ok=reach(sys,e),c=ok?'#fff27a':'#ffffffb0',L=r*.45;x.strokeStyle=c;x.beginPath();for(const a of[-1,1])for(const b of[-1,1]){x.moveTo(X+a*r,Y+b*(r-L));x.lineTo(X+a*r,Y+b*r);x.lineTo(X+a*(r-L),Y+b*r)}x.stroke();
     if(e===sel||e===lockE){txt(KIND[e.type].nm,X,Y-r-8,'#fff');if(!guide)txt(e===lockE&&lockT>=.3?'Locked':why(sys,e),X,Y+r+20,ok?'#fff27a':'#fff')}
     if(e===lockE){x.strokeStyle='#ff5a48';x.beginPath();x.arc(X,Y,r+4+max(0,.3-lockT)*120,0,7);x.stroke()}}
+  const say2=(p,t,up)=>{if(!p)return;const w=x.measureText(t).width/2+9,X=clamp(p[0]*qx,w+4,W-w-4),Y=p[1]*qy-up;if(p[0]*qx<0||p[0]*qx>W||Y<30||Y>H)return;x.fillStyle='#f7ecd2';x.beginPath();x.roundRect(X-w,Y-25,w*2,27,7);x.moveTo(X-6,Y+1);x.lineTo(X+6,Y+1);x.lineTo(X,Y+9);x.fill();x.fillStyle='#132a2a';x.fillText(t,X,Y-5)};
+  for(const[e,p]of marks)if(p&&e.t<e.bt&&(e.type!=='jet'||e.z<820)&&(e.type!=='jammer'||e.t%9<3))say2(p,e.bub,clamp(KIND[e.type].r*1.2*T0.f/p[2]*qx,13,90)+(e===sel?32:12));
+  aimCam(T0,EYE);for(const c of chutes)if(c.b&&c.t<2.8)say2(proj(c.x,c.y+12,c.z),c.b,10);
   const X=(ptr.x+1)/2*W,Y=(1-ptr.y)/2*H,g=miss.some(m=>!m.s&&!m.lost)&&!sys;for(const[c,w]of[['#0007',5],[g?'#ff5a48':'#fff',2.5]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.arc(X,Y,g?15+sin(time*14)*3:15,0,7);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){x.moveTo(X+a*9,Y+b*9);x.lineTo(X+a*25,Y+b*25)}x.stroke()}
   if(g)txt('Steering',X,Y+46,'#ffd9d2');
   const al=$('alarm'),on=arms.some(a=>!a.lost);al.hidden=!on;if(on){const t=radar?'Missile on your beam! Radar off!':'Wait for it\u2026';if(al.textContent!==t)al.textContent=t;if(time-tick>.32){tick=time;beep(980,620,.16,.04)}}}
@@ -370,7 +393,7 @@ addEventListener('keydown',e=>{const c=e.code;if(mode==='play'&&/^(Space|Arrow)/
 addEventListener('keyup',e=>{held[e.code]=0;if(e.code==='Space'&&mode==='play')e.preventDefault()});addEventListener('blur',()=>{for(const k in held)held[k]=0});
 const nudge=dt=>{const s=1.1*dt;ptr.x=clamp(ptr.x+((held.ArrowRight||held.KeyD||0)-(held.ArrowLeft||held.KeyA||0))*s,-1,1);ptr.y=clamp(ptr.y+((held.ArrowUp||held.KeyW||0)-(held.ArrowDown||held.KeyS||0))*s*1.3,-1,1)};
 
-let last=0;function frame(t){const dt=min(.05,(t-last)/1000||.016);last=t;nudge(dt);step(dt);view();scope();panel();requestAnimationFrame(frame)}
+let last=0;function frame(t){const dt=min(.05,(t-last)/1000||.016);last=t;nudge(dt);step(dt);const q0=performance.now();view();slow+=performance.now()-q0;if(++seen===90){if(slow/90>13&&res>216){res-=40;fit()}slow=seen=0}scope();panel();requestAnimationFrame(frame)}
 function boot(d){$('go').onclick=()=>{audio();brief()};if(d&&d.wave>0&&d.wave<7){wave=d.wave;$('go').textContent=`Carry on from wave ${wave+1}`}cups();fit();requestAnimationFrame(frame)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({wave}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
