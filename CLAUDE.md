@@ -23,7 +23,7 @@ Get Off My Dacha is an arcade SAM-site game in a single file, `play/index.html`.
 4. Land, then `SYS` (missile envelopes), `KIND` (enemies) and `WAVES`.
 5. Sound: `SFX`, looping layers in `loops`, tunes in `TUNE`. Explosions are generated once into `L.bang`.
 6. Action: `fire`, `kill`, `spawn`, `step` (all game logic).
-7. Flow: `brief`, `start`, `end`, `unbox`.
+7. Flow: `brief`, `start`, `end`, `unbox`. The wave picker (`openWaves`, `skipTo`) pauses the game; `brief` must set everything a wave needs, since any wave can follow any other.
 8. Drawing and scope.
 9. The manual: the animated briefing for each system (`PAGES`). Design in `docs/briefings.md`.
 10. Input and main loop.

@@ -43,17 +43,30 @@ body.playing #view{cursor:none}
 #man button{font-size:22px;min-height:40px}
 #mango{background:var(--red);color:#fff}
 body.manual #desk{display:none}
+#card #skipb{background:none;box-shadow:none;color:var(--ink);font-size:20px;min-height:32px;padding:4px;text-decoration:underline}
+@media(max-height:560px){#card>div:has(#skipb:not([hidden])) #go{grid-column:2;grid-row:3}#card #skipb{grid-column:1;grid-row:3}}
+#hud #wave{pointer-events:auto;display:block;font:inherit;color:inherit;text-shadow:inherit;text-align:left;background:#123b3a80;box-shadow:none;min-height:36px;margin:0 0 3px -6px;padding:2px 8px}
+#wave::after{content:' \25BE'}
+#waves{position:fixed;inset:0;z-index:5;display:flex;padding:12px;overflow:auto;background:#123b3acc}
+#waves>div{margin:auto;width:100%;max-width:560px;background:var(--cream);border-radius:12px;padding:16px 18px;box-shadow:0 8px 0 #0004}
+#waves h2{font:400 clamp(30px,6vw,40px)/1 var(--big);margin:0}
+#waves p{margin:4px 0 12px}
+#wavelist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:8px}
+#wavelist button{font-size:21px;text-align:left;background:#fff;padding:6px 10px}
+#wavelist button[aria-current=true]{background:var(--deep);color:var(--cream)}
+#waveback{width:100%;margin-top:14px;background:var(--red);color:#fff}
 </style>
 <main id="view">
   <canvas id="scr" class="fill"></canvas><canvas id="over" class="fill"></canvas>
-  <div id="hud" hidden><div id="wave"></div><div>General's patience <span id="cups"></span></div><div id="fx"></div></div>
+  <div id="hud" hidden><button id="wave" title="Skip to a wave (Esc)"></button><div>General's patience <span id="cups"></span></div><div id="fx"></div></div>
   <div id="tv" hidden><canvas id="tvc" width="176" height="110"></canvas>Missile TV</div>
   <div id="alarm" hidden></div>
   <div id="radio" hidden><canvas class="gen" width="96" height="96"></canvas><span id="msg" aria-live="polite"></span></div>
   <div id="man" hidden><button id="managain" hidden>Again</button><button id="mango">Skip</button></div>
   <div id="card"><div><canvas class="gen" width="96" height="96"></canvas><h1 id="ct">Get Off My Dacha</h1><p id="cp">General Pomidorov has a holiday home, a greenhouse and a missile site. The air forces of the world keep flying over all three.
-You run the missile site.</p><button id="go">Report for duty</button></div></div>
+You run the missile site.</p><button id="go">Report for duty</button><button id="skipb">Skip to a wave</button></div></div>
 </main>
+<div id="waves" hidden role="dialog" aria-modal="true" aria-labelledby="wh"><div><h2 id="wh">Skip to a wave</h2><p>The General calls this desertion, but forwards.</p><div id="wavelist"></div><button id="waveback">Never mind</button></div></div>
 <style>
 #desk{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:12px max(12px,2vw) 14px;border-top:5px solid #4b8a81}
 #scope{width:100%;height:190px;display:block;border-radius:12px;background:var(--deep);border:4px solid #3d7870}
@@ -329,7 +342,7 @@ const WAVES=[
 
 /* ---------- state ---------- */
 let mode='title',wave=0,tm=0,time=0,sys=0,own=false,own2=false,ub=1,refill=0,radar=true,radOff=0,radDead=0,patience=5,shake=0,tick=0,shots=0,kills=0,stat=0,flash=0,envT=1,lockE=null,lockT=0,sayT=0,talk=0,misses=0,lastWhy=0;
-let pmax=5,tries=0;
+let pmax=5,tries=0,picking=false;
 let bits=[],truck=null;
 let foes=[],miss=[],parts=[],bombs=[],arms=[],wrecks=[],chutes=[],queue=[];
 const rails=[[0,0,0],[0,0,0,0],[0,0]],props={green:1,sauna:1,statue:1},spots={green:[122,118],sauna:[22,150],statue:[66,82],dacha:[74,130],truck:[0,0]},roadX=z=>mix(-54,160,(z-170)/650);
@@ -407,15 +420,15 @@ function music(){const want=mode==='play'?(foes.some(e=>e.type==='jammer')?'walt
     if(e[3]===0){tone(w?'square':'sawtooth',f,f,at,d,w?.3:.022,to,.02,w?0:1700);tone(w?'triangle':'sawtooth',f*1.006,f*1.006,at,d,w?.3:.022,to,.02,w?0:1700)}else if(e[3]===1)tone('triangle',f,f*.98,at,d*.8,w?.5:.13,to,.015);else tone(w?'triangle':'square',f,f,at,d,w?.14:.009,to,.008,w?0:1500);
     if(++ti>=T.ev.length){ti=0;t0+=T.len*T.q}}}
 let nw=0;
-function loops(){if(!AC||AC.state!=='running')return;const t=AC.currentTime,set=(p,v,k=.08)=>p.setTargetAtTime(v,t,k),play=mode==='play',m=miss[miss.length-1],a=arms.find(a=>!a.lost),b=miss.find(m=>m.s===2&&!m.lost);
+function loops(){if(!AC||AC.state!=='running')return;const t=AC.currentTime,set=(p,v,k=.08)=>p.setTargetAtTime(v,t,k),play=mode==='play'&&!picking,m=!picking&&miss[miss.length-1],a=!picking&&arms.find(a=>!a.lost),b=!picking&&miss.find(m=>m.s===2&&!m.lost);
   set(L.hum.g,play&&radarUp()?.035:0);set(L.hum.o.frequency,100+(lockE?22*min(1,lockT*2):0));
   set(L.wind.g,.03+.018*sin(time*.5));set(L.wind.f.frequency,420+170*sin(time*.31));
   const md=m?hypot(m.x,m.y,m.z):0;set(L.rocket.g,m?.34*clamp(1.05-md/1100,.06,1):0);if(m){set(L.rocket.p,side(m.x));set(L.rocket.f.frequency,clamp(1500-md*1.2,240,1500))}
   const near2=b&&b.tgt?hypot(b.tgt.x-b.x,b.tgt.z-b.z):0;set(L.beam.g,b?(b.dark>0?.02:.075):0,.04);if(b){const f=mix(760,190,clamp(near2/1400,0,1))*(b.dark>0?.7:1);set(L.beam.o.frequency,f+sin(time*38)*f*.03,.02);set(L.beam.f.frequency,f*2.2)}
   set(L.arm.g,a?.05:0);if(a){const d=hypot(a.x,a.z);set(L.arm.o.frequency,1700-d*1.1+sin(time*50)*40,.02);set(L.arm.p,side(a.x))}
-  set(L.trac.g,trc.y>0?.06:(sin(time*44)>0?.075:.012),.006);set(L.trac.o.frequency,trc.y>0?130+trc.y*3:46);set(L.trac.p,side(trc.x*2));
+  set(L.trac.g,picking?0:trc.y>0?.06:(sin(time*44)>0?.075:.012),.006);set(L.trac.o.frequency,trc.y>0?130+trc.y*3:46);set(L.trac.p,side(trc.x*2));
   const j=play&&foes.find(e=>e.type==='jammer');set(L.gram.gain,j?(j.oh?.3:.2):0,.03);
-  if(!muted&&talk>0&&time>nw){nw=time+.1+rnd()*.07;SFX.word()}music()}
+  if(!muted&&!picking&&talk>0&&time>nw){nw=time+.1+rnd()*.07;SFX.word()}music()}
 let hunted=false,help=-99;const trc={x:-120,y:0,z:235,v:0,a:0,d:1};
 /* ---------- action ---------- */
 const part=(x,y,z,vx,vy,vz,life,r0,r1,c0,c1,a=.9)=>{if(parts.length>520)parts.shift();parts.push({x,y,z,vx,vy,vz,t:0,life,r0,r1,c0,c1,a})};
@@ -519,8 +532,8 @@ function step(dt){time+=dt;stat=max(0,stat-dt);flash=max(0,flash-dt);shake*=Math
   else if(own2&&!queue.length&&foes.length&&foes.every(far)&&(refill+=dt)>6){refill=0;queue.push([tm,'jet',(rnd()-.5)*220])}}
 
 /* ---------- flow ---------- */
-function card(t,p,b,fn){$('ct').textContent=t;$('cp').textContent=p;$('go').textContent=b;$('card').hidden=false;$('radio').hidden=true;sayT=0;talk=2.2;$('go').onclick=()=>{audio();beep(500,760,.09);fn()};document.body.classList.remove('playing');$('alarm').hidden=true}
-function brief(){mode='brief';const w=WAVES[wave];foes=[];miss=[];bombs=[];arms=[];queue=[];lockE=null;refill=0;own=wave>3;own2=wave>6;bits=[];truck=WAVES[wave].truck?{z:235,hit:0}:null;dusk(!!WAVES[wave].night);for(const[i,k]of['green','sauna','statue'].entries())if(wave>i+1)props[k]=0;else props[k]=1;setSys(wave===4?1:wave===7?2:own?sys:0);
+function card(t,p,b,fn){$('skipb').hidden=true;$('ct').textContent=t;$('cp').textContent=p;$('go').textContent=b;$('card').hidden=false;$('radio').hidden=true;sayT=0;talk=2.2;$('go').onclick=()=>{audio();beep(500,760,.09);fn()};document.body.classList.remove('playing');$('alarm').hidden=true}
+function brief(){mode='brief';const w=WAVES[wave];foes=[];miss=[];bombs=[];arms=[];queue=[];lockE=null;refill=0;own=wave>3;own2=wave>6;bits=[];truck=WAVES[wave].truck?{z:235,hit:0}:null;dusk(!!WAVES[wave].night);for(const[i,k]of['green','sauna','statue'].entries())if(wave>i+1)props[k]=0;else props[k]=1;setSys(wave===4?1:wave===7?2:!own||(sys===2&&!own2)?0:sys);
   $('hud').hidden=false;$('wave').textContent=`Wave ${wave+1} of ${WAVES.length}: ${w.t}`;patience=pmax=5+min(2,tries);cups();card(w.t,w.p+(wave===0&&matchMedia('(pointer:coarse)').matches?'\nDrag on the sky to aim. Press Fire to fire.':''),w.go,start)}
 function start(){mode='play';if(truck)truck.z=820;tm=0;queue=WAVES[wave].s.map(s=>[...s]);radar=true;radDead=0;radOff=0;shots=0;kills=0;misses=0;hunted=false;for(const R of rails)R.fill(0);$('card').hidden=true;document.body.classList.add('playing');$('go').blur();if(wave===0)say('Keep the sight ON the bomber until it goes bang.',6)}
 function end(ok){if(mode!=='play')return;mode='card';const tally=`Shot down: ${kills}. Missiles used: ${shots}.`;
@@ -531,6 +544,12 @@ function end(ok){if(mode!=='play')return;mode='card';const tally=`Shot down: ${k
 function unbox(k){mode='unbox';truck=null;dusk(false);ub=k;own=true;own2=k===2;foes=[];miss=[];setSys(k);envT=0;const c=k===2?P2[0]:Q;SFX.brass(FAN);for(const R of rails)R.fill(0);for(let i=0;i<14*k;i++)part(c[0]+(rnd()-.5)*12*k,1,c[1]+(rnd()-.5)*12*k,(rnd()-.5)*20,4+rnd()*5,(rnd()-.5)*20,2,3,8,PALE,[200,170,140],.7);
   if(k===2)card('A very large parcel',`The S\u2011200. It came on its own train. The train is also ours now.\nLook at the scope: that shape reaches all the way to the man with the gramophone. It cannot see anything low, or anything close. Crowds in the middle still belong to the S\u201175.`,'Hello, jammer',()=>manual(2,brief));
   else card('A parcel! The S\u2011125',`Short legs, but it reaches almost to the grass.\nLook at the scope. That new shape sits exactly where the jets have been flying.`,'Oh, yes',()=>manual(1,brief))}
+/* the wave picker: the game holds still while it is open */
+function openWaves(){if(picking||mode==='manual')return;picking=true;for(const k in held)held[k]=0;drag=null;shake=flash=0;const L=$('wavelist').children;[...L].forEach((b,i)=>b.setAttribute('aria-current',i===wave));$('waves').hidden=false;$('waveback').focus({preventScroll:true})}
+function closeWaves(){picking=false;$('waves').hidden=true;document.activeElement.blur()}
+function skipTo(w){closeWaves();audio();beep(500,760,.09);parts=[];wrecks=[];chutes=[];stat=0;tries=0;wave=w;w?brief():manual(0,brief)}
+WAVES.forEach((w,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${w.t}`;b.onclick=()=>skipTo(i);$('wavelist').append(b)});
+$('wave').onclick=$('skipb').onclick=openWaves;$('waveback').onclick=closeWaves;
 function setSys(i){if((i===1&&!own)||(i===2&&!own2))return;if(i!==sys){lockE=null;lockT=0}sys=i;for(const k of[0,1,2])$('s'+k).setAttribute('aria-pressed',k===i);$('s1').disabled=!own;$('s2').disabled=!own2}
 const togg=()=>{if(mode==='play'){radar=!radar;beep(radar?300:600,radar?600:200,.14)}};
 const tmute=()=>{muted=!muted;vol();$('mute').textContent=muted?'Sound off (M)':'Sound on (M)'};
@@ -777,16 +796,16 @@ const PAGES=[{len:14.6,
 const held={},V=$('view');let drag=null;
 const place=e=>{const r=V.getBoundingClientRect();ptr.x=clamp((e.clientX-r.left)/r.width*2-1,-1,1);ptr.y=clamp(1-(e.clientY-r.top)/r.height*2,-1,1)};
 V.addEventListener('pointermove',e=>{if(e.pointerType==='touch'){if(drag){const r=V.getBoundingClientRect();ptr.x=clamp(ptr.x+(e.clientX-drag[0])/r.width*2.4,-1,1);ptr.y=clamp(ptr.y-(e.clientY-drag[1])/r.height*2.4,-1,1);drag=[e.clientX,e.clientY]}}else place(e)});
-V.addEventListener('pointerdown',e=>{if(mode!=='play'||e.target.closest('#card'))return;e.preventDefault();if(e.pointerType==='touch')drag=[e.clientX,e.clientY];else if(e.button===0){place(e);fire()}});
+V.addEventListener('pointerdown',e=>{if(mode!=='play'||e.target.closest('#card,button'))return;e.preventDefault();if(e.pointerType==='touch')drag=[e.clientX,e.clientY];else if(e.button===0){place(e);fire()}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{drag=null});
 const tap=(i,f)=>$(i).addEventListener('pointerdown',e=>{e.preventDefault();f()});
 const key=(i,f)=>{tap(i,f);$(i).addEventListener('click',e=>{if(e.detail===0)f()})};
 key('fire',fire);key('s0',()=>setSys(0));key('s1',()=>setSys(1));key('s2',()=>setSys(2));key('rad',togg);key('mute',tmute);
-addEventListener('keydown',e=>{const c=e.code;if(mode==='play'&&/^(Space|Arrow)/.test(c))e.preventDefault();if(e.repeat)return;held[c]=1;if(c==='Space'&&mode==='play')fire();if(c==='Digit1')setSys(0);if(c==='Digit2')setSys(1);if(c==='Digit3')setSys(2);if(c==='KeyR')togg();if(c==='KeyM')tmute();if(c==='Escape'&&mode==='manual')manDone()});
-addEventListener('keyup',e=>{held[e.code]=0;if(e.code==='Space'&&mode==='play')e.preventDefault()});addEventListener('blur',()=>{for(const k in held)held[k]=0});
+addEventListener('keydown',e=>{const c=e.code;if(picking){if(c==='Escape'&&!e.repeat)closeWaves();return}if(mode==='play'&&/^(Space|Arrow)/.test(c))e.preventDefault();if(e.repeat)return;held[c]=1;if(c==='Space'&&mode==='play')fire();if(c==='Digit1')setSys(0);if(c==='Digit2')setSys(1);if(c==='Digit3')setSys(2);if(c==='KeyR')togg();if(c==='KeyM')tmute();if(c==='Escape')mode==='manual'?manDone():openWaves()});
+addEventListener('keyup',e=>{held[e.code]=0;if(e.code==='Space'&&mode==='play'&&!picking)e.preventDefault()});addEventListener('blur',()=>{for(const k in held)held[k]=0});
 const nudge=dt=>{const s=1.1*dt;ptr.x=clamp(ptr.x+((held.ArrowRight||held.KeyD||0)-(held.ArrowLeft||held.KeyA||0))*s,-1,1);ptr.y=clamp(ptr.y+((held.ArrowUp||held.KeyW||0)-(held.ArrowDown||held.KeyS||0))*s*1.3,-1,1)};
 
-let last=0;function frame(t){const dt=min(.05,(t-last)/1000||.016);last=t;nudge(dt);step(dt);const q0=performance.now();view();slow+=performance.now()-q0;if(++seen===90){if(slow/90>16&&res>216){res-=40;fit()}slow=seen=0}scope();panel();loops();requestAnimationFrame(frame)}
+let last=0;function frame(t){const dt=min(.05,(t-last)/1000||.016);last=t;nudge(dt);if(!picking)step(dt);const q0=performance.now();view();slow+=performance.now()-q0;if(++seen===90){if(slow/90>16&&res>216){res-=40;fit()}slow=seen=0}scope();panel();loops();requestAnimationFrame(frame)}
 function boot(d){$('go').onclick=()=>{audio();wave?brief():manual(0,brief)};document.fonts.load("20px 'Caveat'");if(d&&d.wave>0&&d.wave<WAVES.length){wave=d.wave;$('go').textContent=`Carry on from wave ${wave+1}`}cups();fit();requestAnimationFrame(frame)}
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({wave}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
