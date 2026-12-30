@@ -9,7 +9,7 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
-PAGE = (pathlib.Path(__file__).resolve().parent.parent / "index.html").as_uri()
+PAGE = (pathlib.Path(__file__).resolve().parent.parent / "play" / "index.html").as_uri()
 RUNS = 6
 # frames between decisions (30 a second), aim error, aiming speed
 PLAYERS = {"steady": (12, 0.03, 1.6), "clumsy": (22, 0.06, 0.9)}

@@ -1,6 +1,6 @@
 # Notes for Claude
 
-Get Off My Dacha is an arcade SAM-site game in a single file, `index.html`. No build step, no libraries.
+Get Off My Dacha is an arcade SAM-site game in a single file, `play/index.html`. The root `index.html` is the landing page that GitHub Pages serves. No build step, no libraries.
 
 ## Design intent
 
@@ -15,7 +15,7 @@ Get Off My Dacha is an arcade SAM-site game in a single file, `index.html`. No b
 - Loved: unboxing the S-125, the S-200's arrival, the strap-on boosters separating in a cross, the dithering, the tone.
 - Disliked and fixed: slow early waves, two waves that felt the same, too many formations, a last wave that was too hard, explosions that sounded like tom-toms (caused by a falling sine tone) or had static (caused by sample-rate reduction, coarse quantising and clipping).
 
-## Code map (`index.html`, in order)
+## Code map (`play/index.html`, in order)
 
 1. Page, styles and console markup.
 2. Renderer: `raster`, `flush`, `puff` (dithered discs), `present` (final dither), `dusk` (day and night palettes).

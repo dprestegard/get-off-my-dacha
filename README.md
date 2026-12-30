@@ -6,7 +6,7 @@ An arcade game about running a Cold War missile site that guards a general's hol
 
 ## Play
 
-Open `index.html` in a modern browser. There is nothing to build or install. The two fonts come from Google Fonts, and the game falls back to system fonts offline.
+Play it at <https://dprestegard.github.io/get-off-my-dacha/>, or open `play/index.html` in a modern browser. There is nothing to build or install. The two fonts come from Google Fonts, and the game falls back to system fonts offline.
 
 | Action | Control |
 |---|---|
@@ -28,7 +28,7 @@ The numbers are tuned for play and are not a simulation of the real systems.
 
 ## Under the hood
 
-Everything is in one HTML file with no libraries: a software 3D renderer (z-buffer, Gouraud shading, textures, haze and ordered dithering), code-built models, and sound synthesised with Web Audio.
+The whole game is one HTML file with no libraries: a software 3D renderer (z-buffer, Gouraud shading, textures, haze and ordered dithering), code-built models, and sound synthesised with Web Audio.
 
 `tests/balance.py` plays the waves with a scripted player to check that they can be won and to measure how hard they are.
 
