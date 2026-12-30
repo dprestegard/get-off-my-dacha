@@ -1,6 +1,6 @@
 # The manual: a briefing for each missile system
 
-Status: **draft**. The S-75 briefing is a working prototype; the S-125 and S-200 are storyboards only.
+Status: **built**, all three. The sound cues have not been judged by ear.
 
 ## The idea
 
@@ -20,33 +20,34 @@ Each briefing runs 10 to 15 seconds in three beats, then waits on its last frame
 - S-125: after the "A parcel!" unboxing card, before wave 5.
 - S-200: after "A very large parcel", before wave 8.
 
-The unboxing cards stay as they are. **Skip** (or Escape) is always there, and **Again** appears at the end. Each briefing plays once per page load, so retries and new games do not sit through it. With reduced motion on, drawings appear complete instead of drawing themselves.
+On its own, each briefing plays once per page load, so retries and new games do not sit through it. **Skip** (or Escape) is always there, and **Again** appears at the end. With reduced motion on, drawings appear complete instead of drawing themselves.
 
-## Storyboards
+Any briefing can also be read on demand: **Skip ahead** (the title card, the wave name, or Esc), then **Or read the manual**. It leads on to the first wave that has that system (1, 5 or 8), so it leaves the wave you were on.
 
-### S-75, "The Big One" (prototype)
+## What is in each
+
+### S-75, "The Big One"
 
 1. The launcher swings up its missile. "Comrade. The S-75. I have read the manual. Most of page one."
-2. Cutaway: warhead ("frankly ridiculous"), radio ears, fuel and acid, booster. Red pencil rings the warhead: "my favourite bit". "Two stages of national pride. One of them falls off."
-3. Your sight leads, the missile rides the line to it, one bang takes three bombers. A jet then strolls underneath. "Three! The low ones go underneath. We shall discuss it."
+2. Cutaway: warhead ("frankly ridiculous"), radio ears, fuel and acid, booster. Red pencil rings the warhead: "my favourite bit".
+3. Your sight leads, the missile rides the line to it, one bang takes three bombers. A jet then strolls underneath: too low.
 
 ### S-125, "The Quick One"
 
-1. The crate bursts and four stubby missiles stand up on one mount. "This one is short. So is its temper."
-2. Cutaway: two solid stages, short fins, a nose with "its own opinions". Spec list: "Rails: four. Count them. I did, twice." Red pencil: "no acid! progress."
-3. Lock box closes on a jet (beep), Fire, the missile turns by itself while your sight moves to the next jet. The new envelope drops almost to the grass, over the dashed S-75 one. "Lock. Fire. Forget. I have been forgetting for years."
+1. The sides of the crate fall flat around four stubby missiles on one mount. "This one is short. So is its temper."
+2. Cutaway: two solid stages with star-shaped holes, a nose with its own opinions. "Rails: four. I counted. Twice." Red pencil on the booster: "no acid! progress."
+3. The lock box closes on a jet, the missile steers itself while your sight moves to the next one. The new envelope drops almost to the grass, over the dashed S-75 one. A high bomber is left for the S-75. "Lock. Fire. Forget. I have been forgetting for years."
 
 ### S-200, "The Long One"
 
-1. The missile is too big for the picture; the camera has to back away twice. The train is still parked behind it. "It came with its own train. I have kept the train."
-2. Exploded view: core, four strap-on boosters peeling off in a cross, the tracking radar. Red pencil on the boosters: "four! neighbour will be thrilled."
-3. A beam reaches all the way to the gramophone. Let the sight drift and the line frays. The dead zone under and near is hatched out: "S-75 and S-125 still have jobs." "Hold the beam on him. ALL the way. No sneezing."
+1. The missile is too big for the picture, so the camera backs away twice. The train is still parked behind it. "It came with its own train. I have kept the train."
+2. Cutaway with the boosters sliding off the core, a turntable photo with all four leaving in a cross, and the big radar lighting the nose. "four! neighbour will be thrilled."
+3. The beam reaches all the way to the gramophone. The sight drifts, the line frays, and it recovers. Everything near and low is hatched out: "S-75 and S-125 still have jobs." "Hold the beam on him. ALL the way. No sneezing."
 
 ## Still to decide
 
 - Does the manual-page look suit the game, or should it be closer to the turquoise console?
-- Should wave cards offer **Read the manual** to replay a briefing later?
 
 ## Code
 
-`play/index.html`, section "the manual". `PAGES[k]` holds one system: length, timed cues (speech and sound), and `hero`, `plate`, `anatomy` and `action` drawing functions. `manual(k, then)` skips straight to `then` when `PAGES[k]` does not exist yet. For testing, `dacha.manual(0)` replays the S-75 one.
+`play/index.html`, section "the manual". `PAGES[k]` holds one system: length, timed cues (speech and sound), and `hero`, `plate`, `anatomy` and `action` drawing functions; the pieces they share (name plate, facts, callouts, chart, envelope) sit just above. `manual(k, then)` clears the sky and sets which systems are owned, so it can follow any point in the game. For testing, `dacha.manual(k)` replays one (0, 1 or 2).

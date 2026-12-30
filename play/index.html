@@ -55,18 +55,24 @@ body.manual #desk{display:none}
 #wavelist button{font-size:21px;text-align:left;background:#fff;padding:6px 10px}
 #wavelist button[aria-current=true]{background:var(--deep);color:var(--cream)}
 #waveback{width:100%;margin-top:14px;background:var(--red);color:#fff}
+#waves h3{font:400 24px/1 var(--big);margin:14px 0 8px}
+#manlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#manlist button{font-size:22px;background:#fff;padding:6px}
+#manlist small{display:block;font:400 12px/1.2 Rubik,sans-serif}
+/* a phone on its side: everything on one screen */
+@media(max-height:560px){#waves{padding:8px}#waves>div{max-width:720px;padding:8px 14px}#waves h2{font-size:26px}#waves p{display:none}#wavelist{gap:5px;margin-top:6px}#wavelist button{min-height:36px;font-size:18px;padding:2px 10px}#waves h3{font-size:19px;margin:6px 0 5px}#manlist button{min-height:36px;font-size:19px;padding:2px 6px}#manlist small{display:none}#waveback{min-height:36px;margin-top:8px;padding-top:2px;padding-bottom:2px}}
 </style>
 <main id="view">
   <canvas id="scr" class="fill"></canvas><canvas id="over" class="fill"></canvas>
-  <div id="hud" hidden><button id="wave" title="Skip to a wave (Esc)"></button><div>General's patience <span id="cups"></span></div><div id="fx"></div></div>
+  <div id="hud" hidden><button id="wave" title="Skip ahead (Esc)"></button><div>General's patience <span id="cups"></span></div><div id="fx"></div></div>
   <div id="tv" hidden><canvas id="tvc" width="176" height="110"></canvas>Missile TV</div>
   <div id="alarm" hidden></div>
   <div id="radio" hidden><canvas class="gen" width="96" height="96"></canvas><span id="msg" aria-live="polite"></span></div>
   <div id="man" hidden><button id="managain" hidden>Again</button><button id="mango">Skip</button></div>
   <div id="card"><div><canvas class="gen" width="96" height="96"></canvas><h1 id="ct">Get Off My Dacha</h1><p id="cp">General Pomidorov has a holiday home, a greenhouse and a missile site. The air forces of the world keep flying over all three.
-You run the missile site.</p><button id="go">Report for duty</button><button id="skipb">Skip to a wave</button></div></div>
+You run the missile site.</p><button id="go">Report for duty</button><button id="skipb">Skip ahead</button></div></div>
 </main>
-<div id="waves" hidden role="dialog" aria-modal="true" aria-labelledby="wh"><div><h2 id="wh">Skip to a wave</h2><p>The General calls this desertion, but forwards.</p><div id="wavelist"></div><button id="waveback">Never mind</button></div></div>
+<div id="waves" hidden role="dialog" aria-modal="true" aria-labelledby="wh"><div><h2 id="wh">Skip ahead</h2><p>The General calls this desertion, but forwards.</p><div id="wavelist"></div><h3>Or read the manual</h3><div id="manlist"></div><button id="waveback">Never mind</button></div></div>
 <style>
 #desk{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;padding:12px max(12px,2vw) 14px;border-top:5px solid #4b8a81}
 #scope{width:100%;height:190px;display:block;border-radius:12px;background:var(--deep);border:4px solid #3d7870}
@@ -280,6 +286,12 @@ const MD={};
     tube(m,0,0,[[1.9,3.25,RED],[2.8,3.35,RED],[2.85,3.4,YL],[3.05,3.4,G],[3.7,4.3,G],[4.3,5,G],[4.7,5,RED],[4.85,4.9,G],[5.3,3.6,G],[5.5,.01]],G,20,true);loft(m,[{z:-4.9,y:1.75,a:1.6,b:.1},{z:-4.2,y:1.85,a:2.6,b:.16},{z:-2.6,y:2.1,a:3.2,b:.2}],BK,12);beam(m,[-2.6,2.45,-2.5],[2.6,2.45,-2.5],.25,YL);for(let i=0;i<5;i++){const a=PI/2+i*2*PI/5,b=a+PI/5;tri(m,[0,3.7,-4.1],[cos(a)*.8,3.7+sin(a)*.8,-4.15],[cos(b)*.36,3.7+sin(b)*.36,-4.15],RED);tri(m,[0,3.7,-4.1],[cos(a-PI/5)*.36,3.7+sin(a-PI/5)*.36,-4.15],[cos(a)*.8,3.7+sin(a)*.8,-4.15],RED)}tube(m,0,3.7,[[-4.1,.95],[-4,1.05],[-3.8,1]],YL,12);
     tube(m,0,0,[[-9,7],[-5.6,5.4],[-4.9,3],[-4.4,2]],[88,108,74],14,true);for(const s of[-1,1]){quad(m,[s*.2,-6.4,-4.7],[s*2.1,-4.5,-2.2],[s*2.9,-5,-3],[s*1.1,-6.9,-5.3],[74,92,62]);box(m,s*2,-4.8,-2.8,.8,.5,.3,RED);box(m,s*5.2,-5.3,0,3.2,.4,3.2,YL);for(let i=0;i<5;i++)beam(m,[s*(4+i*.6),-5.4,-1.7],[s*(4+i*.6),-6.3,-1.9],.2,YL);for(let i=0;i<3;i++)ball(m,s*(4.8+i*.45),-5.05,0,.2,RED,6)}for(let i=0;i<5;i++){box(m,1.4+i*.72,-6.3,-5.2+i*.14,.56,.5,.2,[RED,YL,[70,120,170],WH,RED][i]);ball(m,1.4+i*.72,-6.95,-5.4+i*.14,.34,i%2?ST:YL,8)}ball(m,0,-6.6,-5.4,.2,YL,6)}
   m=MD.jaw=mesh(6);loft(m,[{z:-3.2,y:-2.5,a:.55,b:.3},{z:-2.6,y:-2.5,a:1,b:.55}],[120,40,36],8);box(m,0,-2.25,-3.22,.9,.18,.1,WH);
+  /* briefing props: one side of a crate, standing on its bottom edge, and the train the S-200 came on */
+  m=MD.wall=mesh(2);for(let i=0;i<7;i++)box(m,0,.6+i*1.2,0,13.2,1.08,.4,[190+i%2*12,146+i%3*6,92]);for(const x of[-6,0,6])box(m,x,4.2,.35,.8,8.4,.3,[150,108,66]);m.mat=6;box(m,3,4.6,.5,3.6,2,.1,RED);box(m,3,4.6,.58,2.6,.5,.1,WH);
+  m=MD.loco=mesh(3);box(m,0,2.4,0,4.4,.8,18,DK);tube(m,0,5,[[-2.6,.01],[-2.5,2.2,G],[7,2.2,G],[7.1,1.8,DK],[7.6,.01]],G,14);for(const z of[-.6,2,4.6])tube(m,0,5,[[z-.2,2.34,DK],[z+.2,2.34,DK]],DK,14);tube(m,0,5.2,[[6.6,.7],[9,.7],[9.3,1.1,DK],[9.9,.01]],DK,10,true);tube(m,0,1.6,[[6.6,.8],[8,.6],[8.2,.01]],DG,10,true);
+  box(m,0,5.6,-5.8,4.8,5.6,5,G);box(m,0,8.6,-5.8,5.6,.5,5.8,RED);for(const s of[-1,1])box(m,s*2.45,6.6,-5.8,.1,1.8,2.6,BK);box(m,0,1.6,9.2,4.8,1.6,.7,RED);m.mat=6;for(const s of[-1,1]){for(const z of[-6.4,-2.6,1.2,5])wheel(m,s*2.3,1.8,z,1.8,.6);beam(m,[s*2.75,1.8,-6.4],[s*2.75,1.8,5],.35,RED)}ball(m,0,7.6,7,.55,YL,8);
+  m=MD.wagon=mesh(2);box(m,0,2.6,0,4.8,.8,16,WD);box(m,0,1.9,0,1.2,.8,17.6,DK);m.mat=3;loft(m,[{z:-7.4,y:4.5,a:.3,b:.3},{z:-6.2,y:4.6,a:1.8,b:1.6},{z:5,y:4.6,a:1.8,b:1.6},{z:7.6,y:4.3,a:.3,b:.3}],[112,130,88],10);for(const z of[-3.6,2.4])box(m,0,4.5,z,3.9,3.6,.3,DK);m.mat=6;for(const s of[-1,1])for(const z of[-6,-3.6,3.6,6])wheel(m,s*2.3,1.3,z,1.3,.6);
+  m=MD.track=mesh(2);for(const s of[-1,1])box(m,s*2.3,.3,0,.3,.3,120,ST);for(let i=-29;i<=29;i++)box(m,0,.1,i*2,6.4,.2,.8,WD);
 }
 /* bake: typed arrays, texture coordinates */
 for(const k in MD){const m=MD[k],n=m.t.length;m.N=n;let rad=0;for(let i=0;i<m.p.length;i+=3)rad=max(rad,hypot(m.p[i],m.p[i+1],m.p[i+2]));m.r=rad;m.uv=new Float32Array(n*6);for(let i=0;i<n;i++){const a=m.g,ay=abs(a[i*3+1]),X=abs(a[i*3]),Z=abs(a[i*3+2]),U=MATS[m.t[i]][1],i0=ay>=X&&ay>=Z?0:X>Z?2:0,i1=ay>=X&&ay>=Z?2:1;for(let v=0;v<3;v++){m.uv[i*6+v*2]=m.p[i*9+v*3+i0]*U+4096;m.uv[i*6+v*2+1]=m.p[i*9+v*3+i1]*U+4096}}for(const f of['p','n','g','c'])m[f]=new Float32Array(m[f])}
@@ -547,8 +559,11 @@ function unbox(k){mode='unbox';truck=null;dusk(false);ub=k;own=true;own2=k===2;f
 /* the wave picker: the game holds still while it is open */
 function openWaves(){if(picking||mode==='manual')return;picking=true;for(const k in held)held[k]=0;drag=null;shake=flash=0;const L=$('wavelist').children;[...L].forEach((b,i)=>b.setAttribute('aria-current',i===wave));$('waves').hidden=false;$('waveback').focus({preventScroll:true})}
 function closeWaves(){picking=false;$('waves').hidden=true;document.activeElement.blur()}
-function skipTo(w){closeWaves();audio();beep(500,760,.09);parts=[];wrecks=[];chutes=[];stat=0;tries=0;wave=w;w?brief():manual(0,brief)}
+/* leave whatever is happening for the start of wave w, by way of manual k if one was asked for */
+function skipTo(w,k){closeWaves();audio();beep(500,760,.09);parts=[];wrecks=[];chutes=[];stat=0;tries=0;wave=w;if(k===undefined)return brief();shown.delete(k);manual(k,brief)}
 WAVES.forEach((w,i)=>{const b=document.createElement('button');b.textContent=`${i+1}. ${w.t}`;b.onclick=()=>skipTo(i);$('wavelist').append(b)});
+/* each manual leads on to the first wave that has its system */
+[['S\u201175','The Big One',0],['S\u2011125','The Quick One',4],['S\u2011200','The Long One',7]].forEach(([name,nick,w],k)=>{const b=document.createElement('button');b.innerHTML=`${name}<small>${nick}</small>`;b.onclick=()=>skipTo(w,k);$('manlist').append(b)});
 $('wave').onclick=$('skipb').onclick=openWaves;$('waveback').onclick=closeWaves;
 function setSys(i){if((i===1&&!own)||(i===2&&!own2))return;if(i!==sys){lockE=null;lockT=0}sys=i;for(const k of[0,1,2])$('s'+k).setAttribute('aria-pressed',k===i);$('s1').disabled=!own;$('s2').disabled=!own2}
 const togg=()=>{if(mode==='play'){radar=!radar;beep(radar?300:600,radar?600:200,.14)}};
@@ -591,7 +606,7 @@ function world(hide){sky();for(const c of clouds)puff(c[0],c[1],c[2],c[3],...(ni
   for(const t of trees)if(!hide||t[2]%3<1)inst(t[3]>1.25?MD.birch:MD.tree,t[0],t[1],t[2],t[0],0,0,t[3]);
   const s=spots;inst(MD.dacha,s.dacha[0],0,s.dacha[1],.25);for(const k of['green','sauna','statue'])inst(props[k]?MD[k]:MD.crater,s[k][0],0,s[k][1],k==='sauna'?-.3:.2);
   for(const c of cows)inst(MD.cow,c.x,c.y,c.z,c.a,0,c.y*.04);
-  const A=mode==='play'?ray():mode==='manual'?[0,mix(.25,.85,sm(.6,3,man.t)),.7]:[0,.4,.9],ya=Math.atan2(A[0],A[2]),pa=clamp(Math.asin(A[1]),.3,1.1);
+  const A=mode==='play'?ray():mode==='manual'?[man.k===2?-2.2:0,mix(.25,.85,sm(.6,3,man.t)),man.k===2?.6:.7]:[0,.4,.9],ya=Math.atan2(A[0],A[2]),pa=clamp(Math.asin(A[1]),.3,1.1);
   LP.forEach((p,i)=>rig(p,ya,pa*.6+.25,1,1,rails[0][i]<=0&&MD.v75,0));
   const wag=radarUp()?sin(time*9)*.06:0;inst(MD.van,-6,0,28);inst(MD.fan,-6,3.2,28,ya*.8+wag,pa*.3);
   if(own){const b=mode==='unbox'&&ub===1?.35+sin(time*.8)*.15:pa*.7;if(mode==='unbox'&&ub===1)inst(MD.crate,Q[0],-2.6,Q[1],.1);inst(MD.base,Q[0],0,Q[1],ya);inst(MD.rail4,Q[0],4.8,Q[1],ya,b);[-3.6,-1.3,1.3,3.6].forEach((x,i)=>{if(rails[1][i]<=0)inst(MD.v125,...mount([Q[0]+x*cos(ya),Q[1]-x*sin(ya)],4.8,ya,b,0,.1),ya,b)});inst(MD.van,12,0,33);inst(MD.low,12,3.2,33,ya*.8-wag,.1)}
@@ -665,7 +680,9 @@ function panel(){for(const i of[0,1,2])put('a'+i,(i===1&&!own)||(i===2&&!own2)?'
 let man=null,PH=null;
 const shot=document.createElement('canvas'),XP=shot.getContext('2d'),shown=new Set();
 const INK='#132a2a',PEN='#c02a1e',PAPER='#f7ecd2',HAND="'Caveat',cursive",BIG="'Jersey 15',sans-serif",SANS='Rubik,sans-serif';
-function manual(k,then){if(!PAGES[k]||shown.has(k))return then();shown.add(k);mode='manual';man={k,t:0,then,end:false,ev:PAGES[k].cues.slice()};parts=[];dusk(false);
+function manual(k,then){if(!PAGES[k]||shown.has(k))return then();shown.add(k);mode='manual';man={k,t:0,then,end:false,ev:PAGES[k].cues.slice()};dusk(false);
+  /* nothing left over in the sky, and the system in question on its mounts */
+  foes=[];miss=[];bombs=[];arms=[];wrecks=[];chutes=[];bits=[];parts=[];truck=null;lockE=null;shake=flash=stat=0;own=k>0;own2=k>1;for(const R of rails)R.fill(0);
   $('card').hidden=$('hud').hidden=$('tv').hidden=$('alarm').hidden=$('radio').hidden=true;document.body.classList.add('manual');document.body.classList.remove('playing');
   $('man').hidden=false;$('managain').hidden=true;$('mango').textContent='Skip';$('mango').focus({preventScroll:true})}
 function manDone(){const then=man.then;man=null;parts=[];$('man').hidden=$('radio').hidden=true;sayT=talk=0;document.body.classList.remove('manual');then()}
@@ -702,35 +719,100 @@ function manDraw(){const k=devicePixelRatio||1,W=over.width/k,H=over.height/k,x=
   if(turn<1){virt(-turn*W,dy);P.anatomy(x,tall,s)}
   if(turn>0){virt((1-turn)*W,dy);P.action(x,tall,s)}}
 
-/* S-75: what is inside it. Coordinates are those of the 3D model: z along the missile, r out from it */
-function v750(x,cx,cy,u,p,q){const Z=(z,r)=>[cx+(z-.45)*u,cy-r*u],path=l=>l.map(([z,r])=>Z(z,r)),pair=(l,f)=>{for(const m of[1,-1])f(path(l.map(([z,r])=>[z,r*m])),m)};
+/* pieces every briefing page is made of */
+const nameplate=(x,tall,name,nick)=>{const p=at(.2,.7),X=12-(1-p)*450,Y=tall?64:12,k=tall?.82:1;x.save();x.translate(X,Y);x.scale(k,k);
+  x.font=`104px ${BIG}`;const n=x.measureText(name).width;x.font=`30px ${BIG}`;const s=x.measureText(nick).width/2+10,mid=n+22+s,w=max(330,mid+s+16);
+  x.fillStyle='#0004';x.fillRect(5,8,w,150);x.fillStyle=PAPER;x.fillRect(0,0,w,150);
+  write(x,name,14,92,104,INK,BIG);write(x,'Operator\u2019s manual. Property of Gen. Pomidorov.',16,138,12.5);stamp(x,nick,mid,66,30,at(.55,.8));x.restore()};
+const heading=(x,tall,t)=>write(x,t,tall?14:24,tall?32:44,tall?32:46,INK,BIG);
+const turntable=(x,s,tall,scene)=>{if(man.t<9.7)photo(x,s,...(tall?[16,52,368,178]:[30,70,330,172]),{x:0,y:1000,z:-27,yaw:0,pitch:0},()=>{sky();const f=fogMul;fogMul=0;scene();fogMul=f})};
+const film=(x,s,tall,cam,scene)=>{if(man.t>=9.1)photo(x,s,...(tall?[16,52,368,160]:[716,74,262,190]),cam,scene)};
+const facts=(x,tall,list)=>list.forEach(([a,b],i)=>{const p=at(4.2+i*.25,4.5+i*.25),X=tall?16:396,Y=tall?262+i*22:98+i*34,w=tall?15:20,c=tall?116:170;write(x,a,X,Y,w,INK,SANS,'left',0,p);x.save();x.setLineDash([1.5,5]);ink(x,[[X+(tall?86:122),Y],[X+c-8,Y]],p,INK,1);x.restore();write(x,b,X+c,Y,w,INK,SANS,'left',0,p)});
+const callouts=(x,tall,cy,D)=>(a,z,r,lx,ly,head,sub,align='center')=>{const p=at(a,a+.45);if(p<=0)return;const A=D.Z(z,r),above=ly<cy,end=[lx,above?ly+(tall?20:26):ly-(tall?16:21)];ink(x,[A,end],min(1,p*1.6),INK,1.4);ink(x,oval(A[0],A[1],3,3,8),1,INK,1,INK);const f=clamp(p*2-.8,0,1);write(x,head,lx,ly,tall?20:28,INK,BIG,align,0,f);write(x,sub,lx,ly+(tall?14:18),tall?12:15,INK,SANS,align,0,f)};
+/* the diagram: range to the right, altitude up, like the scope. Returns its two scales */
+function chart(x,[bx,by,bw,bh],far){const PX=r=>bx+22+(bw-44)*r/far,PY=a=>by+bh-34-(bh-66)*Math.pow(max(0,a)/560,.72);
+  ink(x,[[bx,by],[bx+bw,by],[bx+bw,by+bh],[bx,by+bh],[bx,by]],1,INK,2,'#fffaf0');
+  for(let r=250;r<far;r+=250)ink(x,[[PX(r),by+6],[PX(r),PY(0)]],1,'#132a2a1c',1);
+  const ground=[];for(let r=0;r<=far-10;r+=30)ground.push([PX(r),PY(land(0,r))]);ground.push([bx+bw-2,ground[ground.length-1][1]]);ink(x,[[bx+2,PY(0)],...ground,[bx+bw-2,by+bh-2],[bx+2,by+bh-2]],1,INK,0,'#b9c58f');ink(x,ground,1,INK,1.6);
+  return{PX,PY}}
+/* a system's reach: the new one inks itself in yellow, the ones already owned are dashed */
+const envelope=(x,PX,PY,s,p,old)=>{const e=SYS[s].env.map(([r,a])=>[PX(r),PY(a)]);if(!old)return ink(x,[...e,e[0]],p,'#a86f00',3,'#ffd84d66');x.save();x.setLineDash([7,6]);ink(x,[...e,e[0]],p,'#132a2a80',1.6);x.restore()};
+const estate=(x,PX,PY,tall)=>{ACT.dacha(x,PX(165),PY(0));ACT.launcher(x,PX(30),PY(0));write(x,'YOU',PX(30),PY(0)+20,tall?12:15,INK,SANS,'center')};
+const reticle=(x,X,Y,r)=>{ink(x,oval(X,Y,r,r),1,PEN,2.6);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])ink(x,[[X+a*r*.6,Y+b*r*.6],[X+a*r*1.6,Y+b*r*1.6]],1,PEN,2.6)};
+const lockbox=(x,X,Y,r,p)=>{if(p<=0)return;const R=r*(2.4-1.4*p);for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]])ink(x,[[X+a*R,Y+b*R*.3],[X+a*R,Y+b*R*.75],[X+a*R*.55,Y+b*R*.75]],1,'#a86f00',3)};
+const starburst=(x,X,Y,R,a)=>{const l=Array.from({length:23},(_,i)=>{const g=i/22*6.283,r=R*(i%2?.5:1);return[X+cos(g)*r,Y+sin(g)*r*.8]});x.save();x.globalAlpha=clamp(1.9-a,0,1);ink(x,l,1,PEN,2.5,'#ffcf3f');x.restore()};
+const para=(x,X,Y,p)=>{ink(x,[[X-11,Y],[X-8,Y-8],[X,Y-11],[X+8,Y-8],[X+11,Y],[X-11,Y]],p,INK,1.4,'#f0a04a');ink(x,[[X-11,Y],[X,Y+13],[X+11,Y]],p,INK,.8);ink(x,oval(X,Y+16,2.5,3.5,8),p,INK,1,INK)};
+const smoke=(x,pos,f)=>{for(let i=1;i<12;i++){const g=f-i*.05;if(g>0){const[X,Y]=pos(g);ink(x,oval(X,Y,2+i*.45,2+i*.45,10),1,'#132a2a55',1,'#fff')}}};
+const procedure=(x,tall,how,notes)=>{if(!tall)write(x,'PROCEDURE',716,310,30,INK,BIG);how.forEach((l,i)=>write(x,l,tall?20:716,tall?566+i*26:344+i*32,tall?18:19,INK,SANS,'left',0,at(9.8+i*.7,10+i*.7)));if(!tall)notes.forEach(([l,from],i)=>write(x,l,716,458+i*30,29,PEN,HAND,'left',-.04,at(from,from+.3)))};
+/* a burst for the 3D films */
+const flak=(x,y,z,s,n=22)=>{for(let i=0;i<n;i++){const a=rnd()*6.3,v=(6+rnd()*18)*s;part(x,y,z,cos(a)*v,(rnd()-.35)*18*s,sin(a)*v,.8+rnd()*1.2,3*s,8*s,FIRE,i%2?EMB:SMK,.95)}};
+/* where a point of a model lands once inst has turned it */
+const turned=(yaw,pit,rol,[X,Y,Z])=>{const a=cos(yaw),b=sin(yaw),c=cos(pit),d=sin(pit),e=cos(rol),f=sin(rol);return[X*(e*a-f*d*b)-Y*(f*a+e*d*b)+Z*c*b,X*f*c+Y*e*c+Z*d,Y*(f*b-e*d*a)-X*(e*b+f*d*a)+Z*c*a]};
+
+/* drawing a missile, in the coordinates of its 3D model: z along it, r out from it */
+function draft(cx,cy,u,mid){const Z=(z,r)=>[cx+(z-mid)*u,cy-r*u],path=l=>l.map(([z,r])=>Z(z,r)),pair=(l,f)=>{for(const m of[1,-1])f(path(l.map(([z,r])=>[z,r*m])),m)};
   const box=(a,b,r)=>path([[a,r],[b,r],[b,-r],[a,-r],[a,r]]),capsule=(a,b,r)=>{const e=min(r,(b-a)/2),l=[];for(let i=0;i<=8;i++){const t=PI/2+i/8*PI;l.push([a+e+cos(t)*e,sin(t)*r])}for(let i=0;i<=8;i++){const t=-PI/2+i/8*PI;l.push([b-e+cos(t)*e,sin(t)*r])}l.push(l[0]);return path(l)};
-  for(const[fin,col]of[[[[-4.2,.8],[-5.6,2.6],[-7.5,2.6],[-7.5,.8]],'#e4907f'],[[[.2,.52],[-1.3,1.9],[-2.5,1.9],[-2.5,.52]],'#e4907f'],[[[-2.1,.56],[-2.4,1.15],[-2.9,1.15],[-2.9,.56]],'#9fb0a8'],[[[5.5,.5],[4.9,1.05],[4.4,1.05],[4.4,.5]],'#9fb0a8']])pair([...fin,fin[0]],l=>{ink(x,l,p,INK,2,col);ink(x,[[mix(l[0][0],l[1][0],.5),mix(l[0][1],l[1][1],.5)],[mix(l[3][0],l[2][0],.5),mix(l[3][1],l[2][1],.5)]],p,INK,.8)});
-  const body=[[-8.1,.72],[-7.7,.5],[-7.7,.8],[-7.2,.92],[-6.9,.86],[-3.9,.86],[-3.8,.9],[-3.1,.9],[-2.7,.56],[3,.56],[5,.54],[6.6,.36],[7.7,.12],[7.9,.05],[9,0]];
-  ink(x,path([...body,...body.slice(0,-1).reverse().map(([z,r])=>[z,-r]),body[0]]),p,INK,2.4,'#dbe3c4');
-  for(const[z,r]of[[-6.9,.86],[-3.8,.9],[-3.1,.9],[3,.56],[5,.54],[6.6,.36]])ink(x,path([[z,r],[z,-r]]),p,INK,.9);
-  x.save();x.setLineDash([14,5,2,5]);ink(x,path([[-9,0],[9.6,0]]),p,'#132a2a70',.8);x.restore();
+  return{u,Z,path,pair,box,capsule}}
+const finsets=(x,D,p,list)=>{for(const[fin,col]of list)D.pair([...fin,fin[0]],l=>{ink(x,l,p,INK,2,col);ink(x,[[mix(l[0][0],l[1][0],.5),mix(l[0][1],l[1][1],.5)],[mix(l[3][0],l[2][0],.5),mix(l[3][1],l[2][1],.5)]],p,INK,.8)})};
+const hull=(x,D,p,half,seams)=>{ink(x,D.path([...half,...half.slice(0,-1).reverse().map(([z,r])=>[z,-r]),half[0]]),p,INK,2.4,'#dbe3c4');for(const[z,r]of seams)ink(x,D.path([[z,r],[z,-r]]),p,INK,.9);
+  x.save();x.setLineDash([14,5,2,5]);ink(x,D.path([[half[0][0]-.9,0],[half[half.length-1][0]+.6,0]]),p,'#132a2a70',.8);x.restore()};
+const grain=(x,D,a,b,r,n,col)=>{x.fillStyle=col;for(let i=0;i<n;i++){const[X,Y]=D.Z(a+hash(i,3)*(b-a),(hash(i,11)-.5)*2*r);x.fillRect(X,Y,1.6,1.6)}};
+
+/* S-75: what is inside it */
+function v750(x,D,p,q){const{Z,path,pair,box,capsule,u}=D;
+  finsets(x,D,p,[[[[-4.2,.8],[-5.6,2.6],[-7.5,2.6],[-7.5,.8]],'#e4907f'],[[[.2,.52],[-1.3,1.9],[-2.5,1.9],[-2.5,.52]],'#e4907f'],[[[-2.1,.56],[-2.4,1.15],[-2.9,1.15],[-2.9,.56]],'#9fb0a8'],[[[5.5,.5],[4.9,1.05],[4.4,1.05],[4.4,.5]],'#9fb0a8']]);
+  hull(x,D,p,[[-8.1,.72],[-7.7,.5],[-7.7,.8],[-7.2,.92],[-6.9,.86],[-3.9,.86],[-3.8,.9],[-3.1,.9],[-2.7,.56],[3,.56],[5,.54],[6.6,.36],[7.7,.12],[7.9,.05],[9,0]],[[-6.9,.86],[-3.8,.9],[-3.1,.9],[3,.56],[5,.54],[6.6,.36]]);
   /* cutaway */
-  ink(x,box(-6.7,-4.1,.68),q,INK,1.2,'#d8bf8c');if(q>.6){x.fillStyle='#8a6a3a';for(let i=0;i<150;i++){const[X,Y]=Z(-6.6+hash(i,3)*2.4,(hash(i,11)-.5)*1.24);x.fillRect(X,Y,1.6,1.6)}}
+  ink(x,box(-6.7,-4.1,.68),q,INK,1.2,'#d8bf8c');if(q>.6)grain(x,D,-6.6,-4.2,.62,150,'#8a6a3a');
   ink(x,path([[-6.7,.18],[-5.9,.3],[-5.1,.16],[-4.1,.22],[-4.1,-.22],[-5.1,-.16],[-5.9,-.3],[-6.7,-.18],[-6.7,.18]]),q,INK,1,PAPER);
   pair([[-6.9,.3],[-7.3,.22],[-8.1,.62]],l=>ink(x,l,q,INK,1.2));
   ink(x,capsule(-2.25,-.55,.42),q,INK,1.3,'#f2d777');ink(x,capsule(-.35,1.1,.42),q,INK,1.3,'#b7d5ce');pair([[-2.25,.1],[-2.55,.14],[-2.95,.42]],l=>ink(x,l,q,INK,1.2));
   ink(x,box(1.3,2.85,.42),q,INK,1.3,'#efe6cc');for(const z of[1.65,2.1,2.55]){const[X,Y]=Z(z,.12);ink(x,oval(X,Y,u*.14,u*.2,14),q,INK,1,'#fff6cf');ink(x,path([[z,-.08],[z,-.3],[z+.2,-.3]]),q,PEN,1)}
   ink(x,box(3.15,4.9,.44),q,INK,1.5,'#eda396');for(let i=0;i<7;i++)ink(x,path([[3.15+i*.25,.44],[min(4.9,3.15+i*.25+.5),max(-.44,.44-(min(4.9,3.15+i*.25+.5)-3.15-i*.25)*1.76)]]),q,'#7d1c12',.9);for(const r of[-.15,.15])ink(x,path([[3.15,r],[4.9,r]]),q,'#7d1c12',.9);
-  ink(x,path([[5.3,.28],[6.3,.18],[6.3,-.18],[5.3,-.28],[5.3,.28]]),q,INK,1.1,'#b7d5ce');return Z}
+  ink(x,path([[5.3,.28],[6.3,.18],[6.3,-.18],[5.3,-.28],[5.3,.28]]),q,INK,1.1,'#b7d5ce')}
 
-/* small vector actors for the engagement diagram, all facing left */
+/* S-125: two solid stages, each a slab of fuel with a star-shaped hole up the middle */
+function v601(x,D,p,q){const{Z,path,pair,box,capsule,u}=D;
+  finsets(x,D,p,[[[[-2.2,.7],[-2.5,1.9],[-4.1,1.9],[-4,.7]],'#9fb0a8'],[[[.9,.4],[.1,1.35],[-.7,1.35],[-.7,.4]],'#e4907f'],[[[3.3,.38],[2.9,.9],[2.5,.9],[2.5,.38]],'#9fb0a8']]);
+  hull(x,D,p,[[-4.3,.5],[-3.9,.32],[-4,.74],[-1.4,.74],[-1.2,.76],[-1,.74],[-.7,.42],[1.4,.42],[1.5,.44],[1.8,.42],[3.2,.4],[4.3,.2],[5,0]],[[-4,.74],[-1.4,.74],[-1,.74],[-.7,.42],[1.5,.44],[3.2,.4],[4.3,.2]]);
+  for(const[a,b,r]of[[-3.7,-1.5,.6],[-.55,1.55,.3]]){ink(x,box(a,b,r),q,INK,1.2,'#d8bf8c');if(q>.6)grain(x,D,a+.05,b-.08,r-.04,90,'#8a6a3a');
+    const star=Array.from({length:11},(_,i)=>[mix(a,b,i/10),r*(i%2?.55:.25)]);ink(x,path([...star,...star.slice().reverse().map(([z,h])=>[z,-h]),star[0]]),q,INK,1,PAPER)}
+  pair([[-3.7,.2],[-4,.16],[-4.35,.44]],l=>ink(x,l,q,INK,1.2));
+  ink(x,box(2,3,.3),q,INK,1.5,'#eda396');for(let i=0;i<4;i++)ink(x,path([[2+i*.25,.3],[2.25+i*.25,-.3]]),q,'#7d1c12',.9);
+  ink(x,capsule(3.2,4.1,.25),q,INK,1.3,'#b7d5ce');for(const z of[3.45,3.85]){const[X,Y]=Z(z,0);ink(x,oval(X,Y,u*.09,u*.14,12),q,INK,1,'#fff6cf')}
+  ink(x,path([[4.3,.15],[4.6,0],[4.3,-.15],[4.3,.15]]),q,INK,1.1,'#efe6cc')}
+
+/* S-200: the core, with the two boosters that can be seen from the side sliding away from it */
+function v880(x,D,p,q,sep){const{path,pair,box,capsule,Z,u}=D;
+  finsets(x,D,p,[[[[3.6,.9],[0,1.9],[-5.2,3.1],[-8,3.1],[-8,.9]],'#9fb0a8'],[[[-8.1,.9],[-8.4,2.3],[-9.4,2.3],[-9.4,.9]],'#9fb0a8']]);
+  const half=[[-10.6,0],[-9.9,.4],[-10.7,.72],[-10,.66],[-9.8,.86],[-3,.86],[-2.9,.9],[-2.3,.86],[-1.5,.82],[.2,.3],[.7,0]],out=mix(1.36,3.6,sep);
+  for(const s of[-1,1]){const o=s*out,l=[...half.map(([z,r])=>[z,o+r]),...half.slice().reverse().map(([z,r])=>[z,o-r])];ink(x,path(l),p,INK,2,'#e4907f');for(const z of[-8,-2.3])ink(x,path([[z,o+.86],[z,o-.86]]),p,INK,.9)}
+  hull(x,D,p,[[-9.3,.8],[-8.8,.98],[-6,1],[-5.9,1.02],[-5.4,1.02],[-5.3,1],[1,1],[1.1,1.03],[1.3,1.03],[1.4,1],[6,1],[6.1,1.02],[6.4,1.02],[6.5,.98],[9,.8],[11,.45],[12.5,.06],[13.4,0]],[[-8.8,.98],[-5.9,1.02],[-5.4,1.02],[1.1,1.03],[1.3,1.03],[6.1,1.02],[6.4,1.02],[9,.8],[11,.45]]);
+  /* which way the boosters go */
+  if(sep>0)for(const s of[-1,1])for(const z of[-7.4,-3.4]){const a=s*1.15,b=s*(out-1.05);if(abs(b)>1.3){ink(x,path([[z,a],[z,b]]),1,PEN,1.6);ink(x,path([[z-.3,b-s*.35],[z,b],[z+.3,b-s*.35]]),1,PEN,1.6)}}
+  pair([[-8.6,.35],[-9.3,.7]],l=>ink(x,l,q,INK,1.2));
+  ink(x,capsule(-7,-2.3,.64),q,INK,1.3,'#f2d777');ink(x,capsule(-1.8,3.4,.64),q,INK,1.3,'#b7d5ce');pair([[-7,.14],[-7.6,.2],[-8.4,.5]],l=>ink(x,l,q,INK,1.2));
+  ink(x,box(4,6,.64),q,INK,1.3,'#efe6cc');for(const z of[4.5,5,5.5]){const[X,Y]=Z(z,0);ink(x,oval(X,Y,u*.14,u*.28,12),q,INK,1,'#fff6cf')}
+  ink(x,box(7,9.2,.6),q,INK,1.5,'#eda396');for(let i=0;i<7;i++)ink(x,path([[7+i*.3,.6],[7.4+i*.3,-.6]]),q,'#7d1c12',.9);
+  ink(x,capsule(9.6,11.2,.34),q,INK,1.2,'#b7d5ce');ink(x,path([[11.4,.28],[12.3,0],[11.4,-.28],[11.4,.28]]),q,INK,1.1,'#efe6cc')}
+
+/* small vector actors for the engagement diagrams, all facing left */
 const ACT={
   bomber(x,X,Y,k){const P=l=>l.map(([a,b])=>[X+a*k,Y+b*k]);ink(x,P([[-4,1],[5,9],[10,9],[5,1],[-4,1]]),1,INK,1.4,'#b9bd9f');
     ink(x,P([[-19,0],[-16,-4],[-8,-5],[10,-4],[13,-6],[16,-13],[20,-13],[19,-2],[12,3],[-12,4],[-17,3],[-19,0]]),1,INK,1.6,'#d3d6bd');
     for(const[a,b]of[[0,6],[5,9]])ink(x,oval(X+(a-2)*k,Y+b*k,3.6*k,1.7*k,12),1,INK,1.2,'#8d9284');
     ink(x,oval(X-13*k,Y-1.6*k,1.5*k,1.5*k,10),1,INK,1,'#fff');x.fillStyle=INK;x.fillRect(X-13.8*k,Y-2.2*k,1.3*k,1.3*k);ink(x,P([[-17,1.4],[-14,2.6],[-10,2]]),1,INK,1)},
   jet(x,X,Y,k){const P=l=>l.map(([a,b])=>[X+a*k,Y+b*k]);ink(x,P([[-22,1],[-9,-2],[2,-3],[9,-4],[14,-11],[18,-11],[17,-2],[18,1],[-8,3],[-22,1]]),1,INK,1.6,'#e8c394');ink(x,P([[-12,-2],[-8,-5],[-3,-5],[0,-3]]),1,INK,1.2,'#bfe3e8');ink(x,P([[-1,1],[8,6],[11,6],[7,1],[-1,1]]),1,INK,1.3,'#c99f6c')},
+  jammer(x,X,Y,k){const P=l=>l.map(([a,b])=>[X+a*k,Y+b*k]);ink(x,P([[-20,0],[-15,-5],[9,-4],[15,-11],[19,-11],[18,0],[8,4],[-14,4],[-20,0]]),1,INK,1.6,'#d9a9dd');
+    for(const a of[-9,-2,5])ink(x,oval(X+a*k,Y+4*k,1.6*k,4.5*k,10),1,INK,1,'#8d9284');ink(x,P([[-4,-4],[-3,-8],[4,-8],[5,-4]]),1,INK,1.2,'#96682a');ink(x,P([[-1,-8],[6,-19],[15,-15],[3,-8],[-1,-8]]),1,INK,1.4,'#ffd84d');ink(x,oval(X-14*k,Y-1.5*k,1.4*k,1.4*k,8),1,INK,1,'#fff')},
+  radar(x,X,Y,k){const P=l=>l.map(([a,b])=>[X+a*k,Y+b*k]);ink(x,P([[-11,0],[-11,-7],[11,-7],[11,0],[-11,0]]),1,INK,1.4,'#8d9c72');ink(x,P([[0,-7],[0,-14]]),1,INK,3);ink(x,P([[-8,-14],[8,-14]]),1,INK,2);
+    for(const a of[-9,9]){ink(x,oval(X+a*k,Y-18*k,6*k,8*k,14),1,INK,1.4,'#ced2ce');ink(x,P([[a,-18],[a+5,-20]]),1,INK,1.2)}},
   round(x,X,Y,a,k){x.save();x.translate(X,Y);x.rotate(a);const P=l=>l.map(([c,d])=>[c*k,d*k]);ink(x,P([[-11,-4],[-7,-1.6],[2,-1.6],[4,-3],[5,-1.4],[9,-1],[13,0],[9,1],[5,1.4],[4,3],[2,1.6],[-7,1.6],[-11,4],[-11,-4]]),1,INK,1.2,'#e4907f');x.fillStyle='#ffb52e';x.beginPath();x.moveTo(-11*k,-2*k);x.lineTo((-19-rnd()*5)*k,0);x.lineTo(-11*k,2*k);x.fill();x.restore()},
   dacha(x,X,Y){ink(x,[[X-13,Y],[X-13,Y-14],[X+13,Y-14],[X+13,Y],[X-13,Y]],1,INK,1.4,'#9fd0c2');ink(x,[[X-18,Y-13],[X,Y-28],[X+18,Y-13],[X-18,Y-13]],1,INK,1.4,'#d5372b');ink(x,[[X-4,Y],[X-4,Y-9],[X+3,Y-9],[X+3,Y]],1,INK,1.2,'#96463a');ink(x,[[X+7,Y-23],[X+7,Y-30],[X+11,Y-30],[X+11,Y-19]],1,INK,1.2,'#96463a')},
   launcher(x,X,Y){ink(x,[[X-11,Y],[X-7,Y-7],[X+7,Y-7],[X+11,Y],[X-11,Y]],1,INK,1.4,'#8d9c72');ink(x,[[X-9,Y-5],[X+13,Y-22]],1,INK,4);ink(x,[[X-6,Y-12],[X+17,Y-30]],1,'#d5372b',3)}};
 
-const HIT=12;
+/* when each system's missile arrives in its own diagram and film */
+const HIT=12,HIT2=12.4,HIT3=13.2;
 const PAGES=[{len:14.6,
   cues:[[.15,()=>say('Comrade. The S\u201175. I have read the manual. Most of page one.',3.4)],[.6,()=>SFX.clank(2)],[3.45,()=>hiss(2400,500,.35,.25)],
     [3.8,()=>say('Two stages of national pride. One of them falls off.',5)],[5.2,()=>SFX.clank(1)],[6,()=>SFX.clank(1)],[6.8,()=>SFX.clank(1)],[7.6,()=>SFX.clank(2)],
@@ -740,57 +822,152 @@ const PAGES=[{len:14.6,
 
   /* opening shot: the real thing, on its rail */
   hero(tall){const L=LP[0],q=sm(0,3.8,calm?3.8:man.t),a=mix(-1.05,.1,q),r=mix(46,29,q)*(tall?1.45:1);aimCam(T0,look([L[0]-sin(a)*r,mix(3.5,12,q),L[1]-cos(a)*r],[L[0],tall?5:6.5,L[1]]));fogMul=1;world()},
-  plate(x,tall){const p=at(.2,.7),X=12-(1-p)*360,Y=tall?64:12,k=tall?.82:1;x.save();x.translate(X,Y);x.scale(k,k);
-    x.fillStyle='#0004';x.fillRect(5,8,330,150);x.fillStyle=PAPER;x.fillRect(0,0,330,150);
-    write(x,'S\u201175',14,92,104,INK,BIG);write(x,'Operator\u2019s manual. Property of Gen. Pomidorov.',16,138,12.5);stamp(x,'THE BIG ONE',236,66,30,at(.55,.8));x.restore()},
+  plate(x,tall){nameplate(x,tall,'S\u201175','THE BIG ONE')},
 
   anatomy(x,tall,s){const t=man.t;
-    write(x,'S\u201175: what is inside',tall?14:24,tall?32:44,tall?32:46,INK,BIG);
-    const ph=tall?[16,52,368,178]:[30,70,330,172];
-    if(t<9.7)photo(x,s,...ph,{x:0,y:1000,z:-27,yaw:0,pitch:0},()=>{sky();const f=fogMul;fogMul=0;inst(MD.v75,0,1000,0,PI/2+sin(t*.55)*.75,.2,t*1.2,1.55,.1);fogMul=f});
-    const facts=[['Length','10.6 m, or one greenhouse'],['Weight','2.3 tonnes, or three cows'],['Steered by','you. The whole way.'],['Rails','three, with a nap between']];
-    facts.forEach(([a,b],i)=>{const p=at(4.2+i*.25,4.5+i*.25),X=tall?16:396,Y=tall?262+i*22:98+i*34,w=tall?15:20,c=tall?116:170;write(x,a,X,Y,w,INK,SANS,'left',0,p);x.save();x.setLineDash([1.5,5]);ink(x,[[X+x.measureText('').width+(tall?86:122),Y],[X+c-8,Y]],p,INK,1);x.restore();write(x,b,X+c,Y,w,INK,SANS,'left',0,p)});
+    heading(x,tall,'S\u201175: what is inside');
+    turntable(x,s,tall,()=>inst(MD.v75,0,1000,0,PI/2+sin(t*.55)*.75,.2,t*1.2,1.55,.1));
+    facts(x,tall,[['Length','10.6 m, or one greenhouse'],['Weight','2.3 tonnes, or three cows'],['Steered by','you. The whole way.'],['Rails','three, with a nap between']]);
     stamp(x,'NOT FOR THE SAUNA',tall?308:852,tall?244:236,tall?19:28,at(7.6,7.9),.09);
-    const cx=tall?200:500,cy=tall?474:392,u=tall?20.5:47,Z=v750(x,cx,cy,u,at(3.9,5.3),at(4.7,6.3));
-    const call=(a,z,r,lx,ly,head,sub,align='center')=>{const p=at(a,a+.45);if(p<=0)return;const A=Z(z,r),above=ly<cy,end=[lx,above?ly+(tall?20:26):ly-(tall?16:21)];ink(x,[A,end],min(1,p*1.6),INK,1.4);ink(x,oval(A[0],A[1],3,3,8),1,INK,1,INK);const f=clamp(p*2-.8,0,1);write(x,head,lx,ly,tall?20:28,INK,BIG,align,0,f);write(x,sub,lx,ly+(tall?14:18),tall?12:15,INK,SANS,align,0,f)};
+    const cy=tall?474:392,D=draft(tall?200:500,cy,tall?20.5:47,.45),call=callouts(x,tall,cy,D);v750(x,D,at(3.9,5.3),at(4.7,6.3));
     if(tall){call(5.2,4.1,.44,306,382,'WARHEAD 195 kg','Frankly ridiculous.');call(6,2.1,-.42,268,556,'RADIO EARS','Listens only to you.');call(6.8,-1.4,.42,128,382,'FUEL AND ACID','Do not lick.');call(7.4,-5.4,-.68,84,556,'BOOSTER','Lands next door.')}
     else{call(5.2,4.1,.44,760,276,'WARHEAD, 195 kg','Frankly ridiculous.');call(6,2.1,-.42,628,514,'RADIO EARS','Listens only to you.');call(6.8,-1.4,.42,424,276,'FUEL AND ACID','Do not lick either.');call(7.4,-5.4,-.68,390,514,'BOOSTER','Falls off. Usually onto the neighbour.')}
-    const[wx,wy]=Z(4.02,0);ink(x,ring(wx,wy,u*1.3,u*.82),at(7.9,8.4),PEN,tall?2:3);write(x,'my favourite bit',tall?392:905,tall?506:452,tall?21:30,PEN,HAND,tall?'right':'center',-.09,at(8.3,8.6));
+    const[wx,wy]=D.Z(4.02,0);ink(x,ring(wx,wy,D.u*1.3,D.u*.82),at(7.9,8.4),PEN,tall?2:3);write(x,'my favourite bit',tall?392:905,tall?506:452,tall?21:30,PEN,HAND,tall?'right':'center',-.09,at(8.3,8.6));
     write(x,'fins. for dignity.',tall?18:34,tall?604:540,tall?19:27,PEN,HAND,'left',-.08,at(8.5,8.8))},
 
   action(x,tall,s){const t=man.t,B=tall?[10,232,380,306]:[20,66,672,470],[bx,by,bw,bh]=B;
-    write(x,'S\u201175: what it does',tall?14:24,tall?32:44,tall?32:46,INK,BIG);
-    if(t>=9.1)photo(x,s,...(tall?[16,52,368,160]:[716,74,262,190]),look([78,384,1066],[-10,306,884]),()=>{world(true);
+    heading(x,tall,'S\u201175: what it does');
+    film(x,s,tall,look([78,384,1066],[-10,306,884]),()=>{world(true);
       [[0,0,0],[-70,-10,46],[70,14,58]].forEach(([dx,dy,dz],i)=>{const a=max(0,man.t-HIT),e={type:'bomber',x:dx+(i-1)*a*16,y:330+dy-a*a*30-a*14,z:900+dz+max(0,HIT-man.t)*8};
         if(a<1.7)plane(e,PI+a*(i-1.2),-a*.5,sin(man.t*1.3+i)*.05+a*(i?2.6:-2),1,a?-.2:0);if(a>.7)inst(MD.chute,dx*.8+sin(man.t*2+i)*3,338+dy-(a-.7)*9,900+dz,i,0,sin(man.t*2.4+i)*.2,1.7)});
       if(man.t>9.9&&man.t<HIT){const q=(man.t-9.9)/(HIT-9.9),pos=q=>[mix(-165,0,q),mix(215,330,q)+sin(q*PI)*16,mix(850,915,q)],a=pos(q),b=pos(q+.01),d=b.map((v,i)=>v-a[i]),l=hypot(...d);
         for(let j=1;j<14;j++){const o=q-j*.022;if(o>0)puff(...pos(o),2+j*.6,...PALE,.8-j*.045)}
         inst(MD.v75,...a,Math.atan2(d[0],d[2]),Math.asin(d[1]/l),man.t*3,2.8,.25);puff(a[0]-d[0]/l*17,a[1]-d[1]/l*17,a[2]-d[2]/l*17,5+rnd()*2,...FIRE,1)}});
-    /* the diagram: range to the right, altitude up, like the scope */
-    const PX=r=>bx+22+(bw-44)*r/1330,PY=a=>by+bh-34-(bh-66)*Math.pow(max(0,a)/560,.72);
-    ink(x,[[bx,by],[bx+bw,by],[bx+bw,by+bh],[bx,by+bh],[bx,by]],1,INK,2,'#fffaf0');
-    for(let r=250;r<1330;r+=250)ink(x,[[PX(r),by+6],[PX(r),PY(0)]],1,'#132a2a1c',1);
-    const ground=[];for(let r=0;r<=1320;r+=30)ground.push([PX(r),PY(land(0,r))]);ink(x,[[bx+2,PY(0)],...ground,[bx+bw-2,by+bh-2],[bx+2,by+bh-2]],1,INK,0,'#b9c58f');ink(x,ground,1,INK,1.6);
-    const env=SYS[0].env.map(([r,a])=>[PX(r),PY(a)]);ink(x,[...env,env[0]],at(9.5,10.3),'#a86f00',3,'#ffd84d66');
+    const{PX,PY}=chart(x,B,1330);
+    envelope(x,PX,PY,0,at(9.5,10.3));
     write(x,'IT CAN REACH THIS',PX(560),PY(158),tall?18:26,'#7a5000',BIG,'center',0,at(10,10.4));
-    ACT.dacha(x,PX(165),PY(0));ACT.launcher(x,PX(30),PY(0));write(x,'YOU',PX(30),PY(0)+20,tall?12:15,INK,SANS,'center');
+    estate(x,PX,PY,tall);
     /* the formation, the sight that follows its leader, and the missile that follows the sight */
     const tt=min(t,HIT),lead=[PX(1130-(tt-9.3)*150),PY(330)],L=[PX(40),PY(20)],k=tall?.8:1.25;
     if(t<HIT)for(const[dx,dy]of[[0,0],[34,-20],[40,20]])ACT.bomber(x,lead[0]+dx*k,lead[1]+dy*k,k);
     const got=at(9.9,10.5),sight=[mix(PX(900),lead[0],got),mix(PY(520),lead[1],got)];
     const fly=clamp((t-10)/(HIT-10),0,1),pos=f=>{const bow=(1-f)*f*(tall?70:120);return[mix(L[0],lead[0],f),mix(L[1],lead[1],f)-bow]};
-    if(t>10&&t<HIT){x.save();x.setLineDash([6,6]);ink(x,[L,sight],1,PEN,1.4);x.restore();for(let i=1;i<12;i++){const f=fly-i*.05;if(f>0){const[X,Y]=pos(f);ink(x,oval(X,Y,2+i*.45,2+i*.45,10),1,'#132a2a55',1,'#fff')}}
+    if(t>10&&t<HIT){x.save();x.setLineDash([6,6]);ink(x,[L,sight],1,PEN,1.4);x.restore();smoke(x,pos,fly);
       const a=pos(fly),b=pos(fly+.01);ACT.round(x,a[0],a[1],Math.atan2(b[1]-a[1],b[0]-a[0]),tall?1.1:1.6)}
-    if(t<HIT&&t>9.8){const[X,Y]=sight,r=tall?17:25;ink(x,oval(X,Y,r,r),1,PEN,2.6);for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])ink(x,[[X+a*r*.6,Y+b*r*.6],[X+a*r*1.6,Y+b*r*1.6]],1,PEN,2.6);write(x,'your sight',X,Y-r*1.9,tall?17:24,PEN,HAND,'center')}
-    if(t>=HIT){const a=t-HIT,hx=lead[0]+18*k,hy=lead[1],R=(tall?36:58)*(calm?1:min(1,a*5));const star=Array.from({length:23},(_,i)=>{const g=i/22*6.283,r=R*(i%2?.5:1);return[hx+cos(g)*r,hy+sin(g)*r*.8]});
-      x.save();x.globalAlpha=clamp(1.9-a,0,1);ink(x,star,1,PEN,2.5,'#ffcf3f');x.restore();
-      for(const[dx,dy]of[[-30,0],[14,-26],[44,6]]){const X=hx+dx*k+sin(a*2+dx)*4,Y=hy+dy*k+a*16;ink(x,[[X-11,Y],[X-8,Y-8],[X,Y-11],[X+8,Y-8],[X+11,Y],[X-11,Y]],at(HIT+.3,HIT+.6),INK,1.4,'#f0a04a');ink(x,[[X-11,Y],[X,Y+13],[X+11,Y]],at(HIT+.3,HIT+.6),INK,.8);ink(x,oval(X,Y+16,2.5,3.5,8),at(HIT+.3,HIT+.6),INK,1,INK)}
+    if(t<HIT&&t>9.8){const r=tall?17:25;reticle(x,...sight,r);write(x,'your sight',sight[0],sight[1]-r*1.9,tall?17:24,PEN,HAND,'center')}
+    if(t>=HIT){const a=t-HIT,hx=lead[0]+18*k,hy=lead[1],R=(tall?36:58)*(calm?1:min(1,a*5));
+      starburst(x,hx,hy,R,a);
+      for(const[dx,dy]of[[-30,0],[14,-26],[44,6]])para(x,hx+dx*k+sin(a*2+dx)*4,hy+dy*k+a*16,at(HIT+.3,HIT+.6));
       write(x,'THREE!',hx,hy-R*.95,tall?32:52,PEN,BIG,'center',-.08,at(HIT,HIT+.15));
       const jr=1300-sm(HIT+.3,HIT+2.3,t)*640;if(t>HIT+.3){x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();const X=PX(jr),Y=PY(34);for(const d of[-7,0,7])ink(x,[[X+30*k,Y+d],[X+(62+d)*k,Y+d]],1,'#132a2a66',1.2);ACT.jet(x,X,Y,k);x.restore()}
       const no=at(HIT+1.2,HIT+1.7);ink(x,ring(PX(660),PY(34),tall?38:62,tall?20:30),no,PEN,3);write(x,'but NOT this. Too low.',PX(tall?520:560),PY(88),tall?21:32,PEN,HAND,'center',-.05,at(HIT+1.6,HIT+1.9))}
-    const how=['1.  Press Fire.','2.  Keep the sight on him.','3.  Bang. A big one.'];
-    if(tall)how.forEach((l,i)=>write(x,l,20,566+i*26,18,INK,SANS,'left',0,at(9.8+i*.7,10+i*.7)));
-    else{write(x,'PROCEDURE',716,310,30,INK,BIG);how.forEach((l,i)=>write(x,l,716,344+i*32,19,INK,SANS,'left',0,at(9.8+i*.7,10+i*.7)));write(x,'Hit the leader and his',716,458,29,PEN,HAND,'left',-.04,at(HIT+.5,HIT+.8));write(x,'friends go too. Splendid.',716,488,29,PEN,HAND,'left',-.04,at(HIT+.7,HIT+1))}}}];
+    procedure(x,tall,['1.  Press Fire.','2.  Keep the sight on him.','3.  Bang. A big one.'],[['Hit the leader and his',HIT+.5],['friends go too. Splendid.',HIT+.7]])}},
+
+ /* S-125: it arrives in a crate, locks on by itself and reaches nearly to the grass */
+ {len:14.6,
+  cues:[[.15,()=>say('The S\u2011125. This one is short. So is its temper.',3.4)],[.75,()=>{SFX.clank(1);hiss(900,120,.35,.3);for(let i=0;i<26;i++){const a=rnd()*6.3;part(Q[0]+sin(a)*6,2+rnd()*6,Q[1]+cos(a)*6,sin(a)*(8+rnd()*16),2+rnd()*12,cos(a)*(8+rnd()*16),.6+rnd()*.8,.5,1.4,[200,156,98],[150,108,66],1)}}],
+    [1.3,()=>{SFX.clank(2);for(let i=0;i<20;i++){const a=i/20*6.3;part(Q[0]+sin(a)*12,1,Q[1]+cos(a)*12,sin(a)*10,2+rnd()*3,cos(a)*10,1+rnd(),1.5,5,PALE,[200,176,150],.8)}}],[3.45,()=>hiss(2400,500,.35,.25)],
+    [3.8,()=>say('Solid fuel. Nothing drips. I am almost disappointed.',5)],[5.2,()=>SFX.clank(1)],[6,()=>SFX.clank(1)],[6.8,()=>SFX.clank(1)],[7.6,()=>SFX.clank(2)],
+    [9.1,()=>hiss(2400,500,.35,.25)],[9.4,()=>say('Lock. Fire. Forget. I have been forgetting for years.',3.2)],[10.9,()=>SFX.lock()],[11,()=>SFX.launch(1,0)],
+    [HIT2,()=>{SFX.boom(0,90,1.4);flak(-40,30,308,.8)}],[HIT2+.6,()=>say('The high ones still belong to the big one. Nobody retires here.',60)]],
+
+  hero(tall){const t=calm?3.8:man.t,q=sm(0,3.8,t),a=mix(-1.15,-.4,q),r=mix(40,26,q)*(tall?1.45:1);aimCam(T0,look([Q[0]-sin(a)*r,mix(11,13,q),Q[1]-cos(a)*r],[Q[0],tall?5:4.5,Q[1]]));fogMul=1;world();
+    /* the crate it came in falls open */
+    const f=sm(.75,1.3,t);fogMul=1;for(let i=0;i<4;i++){const w=i*PI/2;inst(MD.wall,Q[0]+sin(w)*6.6,.25,Q[1]+cos(w)*6.6,w,-f*f*PI*.49)}},
+  plate(x,tall){nameplate(x,tall,'S\u2011125','THE QUICK ONE')},
+
+  anatomy(x,tall,s){const t=man.t;
+    heading(x,tall,'S\u2011125: what is inside');
+    turntable(x,s,tall,()=>inst(MD.v125,0,1000,0,PI/2+sin(t*.55)*.75,.2,t*1.2,2.7,.1));
+    facts(x,tall,[['Length','6.1 m, or one long sofa'],['Weight','950 kg, or one shy cow'],['Steered by','itself. Do not help.'],['Rails','four. I counted. Twice.']]);
+    stamp(x,'MIND THE GRASS',tall?308:852,tall?244:236,tall?19:28,at(7.6,7.9),.09);
+    const cy=tall?474:392,D=draft(tall?200:500,cy,tall?36:64,.3),call=callouts(x,tall,cy,D);v601(x,D,at(3.9,5.3),at(4.7,6.3));
+    if(tall){call(5.2,4.45,.05,332,382,'THE NOSE','Has opinions.');call(6,2.5,-.3,276,556,'WARHEAD 70 kg','Small. Sincere.');call(6.8,.6,.3,184,382,'SUSTAINER','Solid. No drips.');call(7.4,-2.6,-.6,92,556,'BOOSTER','Short and loud.')}
+    else{call(5.2,4.45,.05,784,276,'THE NOSE','Has its own opinions.');call(6,2.5,-.3,660,514,'WARHEAD, 70 kg','Small. Very sincere.');call(6.8,.6,.3,520,276,'SUSTAINER','Solid. Nothing to lick.');call(7.4,-2.6,-.6,390,514,'BOOSTER','Three seconds of shouting.')}
+    const[rx,ry]=D.Z(-2.6,0);ink(x,ring(rx,ry,D.u*1.5,D.u*.9),at(7.9,8.4),PEN,tall?2:3);write(x,'no acid! progress.',tall?18:34,tall?604:540,tall?21:30,PEN,HAND,'left',-.08,at(8.3,8.6));
+    write(x,'short. like my cousin.',tall?392:880,tall?604:452,tall?19:27,PEN,HAND,tall?'right':'center',-.07,at(8.5,8.8))},
+
+  action(x,tall,s){const t=man.t,B=tall?[10,232,380,306]:[20,66,672,470],[bx,by,bw,bh]=B;
+    heading(x,tall,'S\u2011125: what it does');
+    film(x,s,tall,look([20,44,254],[-35,29,330]),()=>{world(true);const a=max(0,man.t-HIT2),jz=308+max(0,HIT2-man.t)*40;
+      if(a<1.3)plane({type:'jet',x:-40,y:30-a*a*9,z:jz},PI+a*1.5,-a*.4,a*3,1.5,a?-.2:0);if(a>.6)inst(MD.chute,-38,40-(a-.6)*7,308,1,0,sin(man.t*2.4)*.2,1.1);
+      plane({type:'jet',x:-66,y:32,z:420+(HIT2-man.t)*40},PI,0,sin(man.t*2)*.08,1.5);
+      const q=(man.t-11)/(HIT2-11);if(q>0&&q<1){const pos=q=>[mix(22,-40,q),mix(20,30,q)+sin(q*PI)*14,mix(234,308,q)],p=pos(q),n=pos(q+.01),d=n.map((v,i)=>v-p[i]),l=hypot(...d);
+        for(let j=1;j<14;j++){const o=q-j*.03;if(o>0)puff(...pos(o),.6+j*.22,...PALE,.8-j*.045)}
+        inst(MD.v125,...p,Math.atan2(d[0],d[2]),Math.asin(d[1]/l),man.t*3,1.5,.25);puff(p[0]-d[0]/l*7,p[1]-d[1]/l*7,p[2]-d[2]/l*7,1.6+rnd(),...FIRE,1)}});
+    const{PX,PY}=chart(x,B,1000),k=tall?.8:1.25;
+    x.save();x.beginPath();x.rect(bx,by,bw,bh);x.clip();envelope(x,PX,PY,0,1,true);x.restore();write(x,'S\u201175\u2019s patch',PX(tall?500:450),PY(345),tall?13:18,'#132a2a99',SANS,'center');
+    envelope(x,PX,PY,1,at(9.5,10.3));write(x,'NOW ALSO THIS',PX(290),PY(170),tall?18:26,'#7a5000',BIG,'center',0,at(10,10.4));
+    estate(x,PX,PY,tall);
+    /* two jets, a high bomber that is somebody else's job, and a sight that wanders off while the missile carries on */
+    const jet=(r,u=t)=>[PX(r-(u-9.6)*45),PY(30)],A=jet(540,min(t,HIT2)),C=jet(800),high=[PX(850),PY(315)];
+    if(t<HIT2)ACT.jet(x,...A,k);ACT.jet(x,...C,k);ACT.bomber(x,...high,k*.9);
+    const one=at(9.8,10.4),two=at(11.3,11.9),sight=[mix(mix(PX(680),A[0],one),C[0],two),mix(mix(PY(250),A[1],one),C[1],two)];
+    if(t>9.8){const r=tall?15:22;reticle(x,...sight,r);write(x,t<11.3?'your sight':'gone already',sight[0],sight[1]-r*2,tall?17:24,PEN,HAND,'center')}
+    if(t<HIT2)lockbox(x,...A,tall?19:30,at(10.4,10.9));lockbox(x,...C,tall?19:30,at(11.9,12.4));
+    const L=[PX(40),PY(20)],fly=clamp((t-11)/(HIT2-11),0,1),pos=f=>[mix(L[0],A[0],f),mix(L[1],A[1],f)-(1-f)*f*(tall?130:220)];
+    if(t>11&&t<HIT2){smoke(x,pos,fly);const a=pos(fly),b=pos(fly+.01);ACT.round(x,a[0],a[1],Math.atan2(b[1]-a[1],b[0]-a[0]),tall?1.1:1.6);write(x,'it steers itself',PX(230),PY(108),tall?17:25,PEN,HAND,'center',-.05)}
+    if(t>=HIT2){const a=t-HIT2,R=(tall?28:44)*(calm?1:min(1,a*5));starburst(x,...A,R,a);para(x,A[0]+sin(a*2)*4,A[1]-44*k+a*14,at(HIT2+.3,HIT2+.6));
+      write(x,'GOT HIM',A[0],A[1]-R*1.3-22*k,tall?26:40,PEN,BIG,'center',-.08,at(HIT2,HIT2+.15));
+      ink(x,ring(high[0],high[1],tall?30:44,tall?19:28),at(HIT2+1,HIT2+1.4),PEN,3);write(x,'not him. Still the S\u201175\u2019s.',high[0]-(tall?24:30),high[1]-(tall?34:48),tall?19:28,PEN,HAND,'center',-.05,at(HIT2+1.3,HIT2+1.6))}
+    procedure(x,tall,['1.  Put the sight near one.','2.  Wait for the beep.','3.  Fire. Find the next one.'],[['Down to the grass.',HIT2+.5],['Look where you like.',HIT2+.8]])}},
+
+ /* S-200: too big for the picture, ridden on a beam, useless up close */
+ {len:15,
+  cues:[[.15,()=>say('The S\u2011200. It came with its own train. I have kept the train.',3.4)],[1.15,()=>{SFX.clank(2);hiss(600,90,.3,.2)}],[2.3,()=>{SFX.clank(2);hiss(600,90,.3,.2)}],[3.45,()=>hiss(2400,500,.35,.25)],
+    [3.8,()=>say('Four boosters. They do the hard part and then they leave. Very useful.',5)],[5.6,()=>wsh()],[6.8,()=>SFX.clank(1)],[7.6,()=>SFX.clank(2)],
+    [9.1,()=>hiss(2400,500,.35,.25)],[9.4,()=>say('Hold the beam on him. ALL the way. No sneezing.',3.2)],[10.4,()=>SFX.lock()],[10.9,()=>SFX.launch(2,0)],[11.5,()=>wsh()],
+    [HIT3,()=>{SFX.boom(0,60,2);SFX.scratch();flak(-1,330,1420,1.5,34)}],[HIT3+.45,()=>say('Silence. Listen to it. Beautiful, expensive silence.',60)]],
+
+  /* the camera starts too close and has to back away, twice */
+  hero(tall){const t=calm?3.8:man.t,one=sm(1.15,1.5,t),two=sm(2.3,2.75,t),P=P2[0],r=mix(mix(20,36,one),74,two)*(tall?1.3:1),a=mix(.3,.12,sm(0,3.8,t)),X=P[0]+two*4;
+    aimCam(T0,look([X-sin(a)*r,mix(mix(11,13,one),22,two),P[1]-cos(a)*r],[X,mix(mix(14,11,one),tall?9:6,two),P[1]]));fogMul=1;world();
+    /* the train is still parked behind it */
+    fogMul=1;inst(MD.track,56,0,84,PI/2);inst(MD.loco,28,0,84,-PI/2);for(let i=0;i<3;i++)inst(MD.wagon,46+i*18,0,84,PI/2);for(let i=0;i<5;i++){const q=(t*.7+i/5)%1;puff(23+q*14,10+q*14,84,1+q*4,236,230,222,.8*(1-q))}},
+  plate(x,tall){nameplate(x,tall,'S\u2011200','THE LONG ONE')},
+
+  anatomy(x,tall,s){const t=man.t,sep=at(5.6,6.9);
+    heading(x,tall,'S\u2011200: what is inside');
+    turntable(x,s,tall,()=>{const yaw=PI/2+sin(t*.55)*.4,pit=.24,rol=t*.7,k=1.1,out=1.36*(1+sep*1.5)*k;
+      inst(MD.v200b,0,1000,0,yaw,pit,rol,k,.1);for(const i of[-1,1])for(const j of[-1,1]){const[X,Y,Z]=turned(yaw,pit,rol,[i*out,j*out,-5*k]);inst(MD.boost,X,1000+Y,Z,yaw,pit,rol,k,.1)}});
+    facts(x,tall,[['Length','11 m, or one short bus'],['Weight','7 tonnes, or nine cows'],['Steered by','the big radar. Keep it there.'],['Rails','two. They are enough.']]);
+    stamp(x,'COMES WITH TRAIN',tall?308:852,tall?244:236,tall?19:28,at(7.6,7.9),.09);
+    const cy=tall?474:392,D=draft(tall?190:490,cy,tall?13.5:25,1.35),call=callouts(x,tall,cy,D);v880(x,D,at(3.9,5.3),at(4.7,6.3),sep);
+    if(tall){call(5.2,8.2,.4,316,382,'WARHEAD 217 kg','And then some.');call(6,1,.4,160,382,'SUSTAINER','Acid again.');call(7,-4.5,-4.4,96,556,'FOUR BOOSTERS','Over the neighbour.')}
+    else{call(5.2,8.2,.4,800,276,'WARHEAD, 217 kg','Ridiculous, and then some.');call(6,1.5,.4,570,276,'SUSTAINER','Acid again. We do not discuss.');call(7,-1,-4.1,628,505,'FOUR BOOSTERS','They leave over the neighbour.')}
+    /* the other half of the missile is on the ground: the radar that lights the target */
+    const p=at(7.4,7.9);if(p>0){const R=tall?[318,534]:[842,486],[nx,ny]=D.Z(12.4,-.3),k=tall?.9:1.5;x.save();x.globalAlpha=min(1,p*2);ACT.radar(x,...R,k);x.restore();
+      for(const o of[-14,0,14]){x.save();x.setLineDash([5,6]);ink(x,[[R[0]+o*.3,R[1]-28*k],[nx+o,ny+4]],p,'#a86f00',1.6);x.restore()}
+      write(x,'THE BIG RADAR',R[0],R[1]+(tall?22:38),tall?20:28,INK,BIG,'center',0,p);write(x,'It shines. The nose listens.',R[0],R[1]+(tall?36:56),tall?12:15,INK,SANS,'center',0,p)}
+    const[rx,ry]=D.Z(-5,-3.6);ink(x,ring(rx,ry,D.u*6.6,D.u*1.45),at(7.9,8.4),PEN,tall?2:3);write(x,'four! neighbour will be thrilled.',tall?18:30,tall?610:545,tall?21:29,PEN,HAND,'left',-.03,at(8.3,8.6))},
+
+  action(x,tall,s){const t=man.t,B=tall?[10,232,380,306]:[20,66,672,470],[bx,by,bw,bh]=B,jx=-30+(t-9)*7;
+    heading(x,tall,'S\u2011200: what it does');
+    film(x,s,tall,look([jx+58,352,1352],[jx-6,329,1420]),()=>{world(true);const a=max(0,man.t-HIT3);
+      if(a<1.8)plane({type:'jammer',x:min(jx,-1)+a*8,y:330-a*a*12,z:1420},PI/2-a*.7,-a*.3,a*1.6,1,a?-.2:0);if(a>.6)inst(MD.chute,-8,336-(a-.6)*8,1420,1,0,sin(man.t*2.4)*.2,1.7);
+      const q=(man.t-11.6)/(HIT3-11.6);if(q>0&&q<1){const pos=q=>[mix(-52,-1,q),mix(310,330,q)+sin(q*PI)*10,mix(1296,1420,q)],p=pos(q),n=pos(q+.01),d=n.map((v,i)=>v-p[i]),l=hypot(...d);
+        for(let j=1;j<14;j++){const o=q-j*.035;if(o>0)puff(...pos(o),1+j*.4,...PALE,.8-j*.045)}
+        inst(MD.v200b,...p,Math.atan2(d[0],d[2]),Math.asin(d[1]/l),man.t*3,1.2,.25);puff(p[0]-d[0]/l*14,p[1]-d[1]/l*14,p[2]-d[2]/l*14,3+rnd()*1.5,...FIRE,1)}});
+    const{PX,PY}=chart(x,B,1750),k=tall?.8:1.25;
+    /* hatch what it cannot touch: anything near and anything low */
+    const hatch=(x0,y0,x1,y1)=>{x.save();x.globalAlpha=at(10,10.6);x.beginPath();x.rect(x0,y0,x1-x0,y1-y0);x.clip();x.strokeStyle='#c02a1e45';x.lineWidth=1.4;x.beginPath();for(let i=x0-(y1-y0);i<x1;i+=12){x.moveTo(i,y1);x.lineTo(i+(y1-y0),y0)}x.stroke();x.restore()};
+    hatch(bx+4,by+4,PX(690),PY(0));hatch(PX(690),PY(170),bx+bw-4,PY(0));
+    envelope(x,PX,PY,0,1,true);envelope(x,PX,PY,1,1,true);write(x,'S\u201175',PX(430),PY(440),tall?13:18,'#132a2a99',SANS,'center');write(x,'S\u2011125',PX(330),PY(120),tall?12:16,'#132a2a99',SANS,'center');
+    envelope(x,PX,PY,2,at(9.5,10.3));write(x,'ALL THE WAY OUT HERE',PX(1070),PY(465),tall?17:26,'#7a5000',BIG,'center',0,at(10,10.4)*(tall?1-at(HIT3,HIT3+.15):1));
+    write(x,'S\u201175 and S\u2011125 still have jobs.',PX(tall?640:620),PY(62),tall?18:28,PEN,HAND,'center',-.02,at(10.8,11.2));
+    estate(x,PX,PY,tall);ACT.radar(x,PX(320),PY(0),tall?.8:1.1);
+    /* the jammer, the beam that has to stay on him, and the sneeze that nearly loses the missile */
+    const J=[PX(1430),PY(340)],R=[PX(320),PY(0)-(tall?18:24)],off=sin(clamp((t-11.75)/.8,0,1)*PI),got=at(9.8,10.3),
+      sight=[mix(PX(1000),J[0],got)-off*(tall?50:96),mix(PY(500),J[1],got)+off*(tall?36:64)];
+    if(t<HIT3){ACT.jammer(x,...J,k*1.2);for(let i=0;i<3;i++){const q=(t*.8+i/3)%1;write(x,'\u266a',J[0]+10+i*9+sin(q*6+i)*5,J[1]-20*k-q*28,tall?16:22,'#8a3a86',SANS,'center',0,1-q)}}
+    if(t>10.4&&t<HIT3){if(off<.15)ink(x,[R,sight],1,'#ffb000aa',tall?5:8);else{x.save();x.setLineDash([9,7]);ink(x,Array.from({length:19},(_,i)=>[mix(R[0],sight[0],i/18),mix(R[1],sight[1],i/18)+(i&&i<18?sin(i*2.6+t*24)*off*(tall?6:10):0)]),1,PEN,2);x.restore()}}
+    const L=[PX(40),PY(24)],fly=clamp((t-10.9)/(HIT3-10.9),0,1),pos=f=>[mix(L[0],J[0],f),mix(L[1],J[1],f)-sin(f*PI)*(tall?42:74)-off*(1-f)*24];
+    if(t>10.9&&t<HIT3){smoke(x,pos,fly);const a=pos(fly),b=pos(fly+.01);ACT.round(x,a[0],a[1],Math.atan2(b[1]-a[1],b[0]-a[0]),tall?1.4:2.1)}
+    const gone=t-11.5;if(gone>0&&gone<1.4){const[X,Y]=pos((11.5-10.9)/(HIT3-10.9));for(const i of[-1.5,-.5,.5,1.5]){const bx2=X+i*(7+gone*26)*k,by2=Y+Math.abs(i)*5+gone*gone*44*k,a=-.7+i*gone*1.6,dx=cos(a)*9*k,dy=sin(a)*9*k;x.save();x.globalAlpha=clamp(1.6-gone,0,1);ink(x,[[bx2-dx,by2-dy],[bx2+dx,by2+dy]],1,INK,5.5*k);ink(x,[[bx2-dx,by2-dy],[bx2+dx,by2+dy]],1,'#d5372b',3*k);x.restore()}}
+    if(t>9.8&&t<HIT3){const r=tall?15:22;reticle(x,...sight,r);write(x,off<.15?'your sight':'keep it there!',sight[0],sight[1]+r*2.9,tall?17:24,PEN,HAND,'center')}
+    if(t>=HIT3){const a=t-HIT3,Rr=(tall?34:54)*(calm?1:min(1,a*5));starburst(x,...J,Rr,a);x.save();x.translate(J[0]+a*14,J[1]+a*a*22);x.rotate(a*.8);x.globalAlpha=clamp(1.8-a,0,1);ACT.jammer(x,0,0,k);x.restore();
+      para(x,J[0]-24*k+sin(a*2)*4,J[1]-10+a*14,at(HIT3+.3,HIT3+.6));write(x,'SILENCE.',J[0]-(tall?12:0),J[1]-Rr*.95-6,tall?28:46,PEN,BIG,'center',-.08,at(HIT3,HIT3+.15))}
+    procedure(x,tall,['1.  Sight on him. Wait.','2.  Fire.','3.  Stay on him. All of it.'],[['No sneezing.',HIT3+.4],['Not even a little one.',HIT3+.7]])}}];
 
 /* ---------- input ---------- */
 const held={},V=$('view');let drag=null;

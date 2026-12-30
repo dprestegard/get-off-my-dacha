@@ -14,7 +14,7 @@ Play it at <https://dprestegard.github.io/get-off-my-dacha/>, or open `play/inde
 | Fire | Click, Space or the Fire button |
 | Choose S-75 / S-125 / S-200 | 1 / 2 / 3 |
 | Radar on or off | R |
-| Skip to a wave | The wave name at the top left, or Esc |
+| Skip ahead to a wave or a missile briefing | The wave name at the top left, or Esc |
 | Sound | M |
 
 ## The missiles
